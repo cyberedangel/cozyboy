@@ -1,0 +1,4374 @@
+<!DOCTYPE html>
+<html lang="id">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+  <title>CozyBoy . . . （• ˕ •マ.ᐟ</title>
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link href="https://fonts.googleapis.com/css2?family=Press+Start+2P&family=Silkscreen:wght@400;700&family=VT323&display=swap" rel="stylesheet">
+  <style>
+    :root {
+      --console-green: #C5E084;
+      --console-green-light: #DAF0A1;
+      --console-green-dark: #9EB862;
+      --lcd-bg: #D8DFC8;
+      --lcd-border: #7A846C;
+      --lcd-ink: #353D2B;
+      --magenta: #C23B93;
+      --magenta-light: #E25EB4;
+      --magenta-dark: #872063;
+      --pill-dark: #4A4E4D;
+      --pill-light: #6B706E;
+      --pill-shadow: #282B2A;
+      --cart-accent: #F2C029;
+      --cart-accent-dark: #B5870E;
+    }
+
+    * {
+      box-sizing: border-box;
+      -webkit-tap-highlight-color: transparent;
+      user-select: none;
+    }
+
+    input, textarea, select {
+      user-select: text;
+    }
+
+    body {
+      margin: 0;
+      padding: 0;
+      font-family: 'Silkscreen', monospace;
+      background: radial-gradient(circle at 20% 20%, #F7F3E8 0%, #E7DFC8 55%, #D5CBB2 100%);
+      min-height: 100dvh;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      color: #2B3025;
+    }
+
+    body::before {
+      content: "";
+      position: fixed;
+      inset: 0;
+      background-image:
+        linear-gradient(to right, rgba(130, 118, 92, 0.08) 1px, transparent 1px),
+        linear-gradient(to bottom, rgba(130, 118, 92, 0.08) 1px, transparent 1px);
+      background-size: 24px 24px;
+      pointer-events: none;
+      z-index: 0;
+    }
+
+    .console-frame {
+      position: relative;
+      z-index: 1;
+      width: 100%;
+      max-width: 420px;
+      height: 100dvh;
+      max-height: 850px;
+      background-color: var(--console-green);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+      box-shadow:
+        0 24px 60px rgba(48, 42, 28, 0.28),
+        0 4px 12px rgba(48, 42, 28, 0.15),
+        inset 0 2px 0 rgba(255, 255, 255, 0.45);
+    }
+
+    @media (min-width: 460px) {
+      .console-frame {
+        height: min(95dvh, 850px);
+        border-radius: 24px 24px 46px 24px;
+        border: 3px solid #8EA654;
+      }
+    }
+
+    .console-frame.cart-thud {
+      animation: consoleThud 0.28s cubic-bezier(0.22, 1, 0.36, 1);
+    }
+
+    @keyframes consoleThud {
+      0% { transform: translateY(0); }
+      35% { transform: translateY(6px); }
+      70% { transform: translateY(-2px); }
+      100% { transform: translateY(0); }
+    }
+
+    /* Top Physical Cartridge Slot Lip */
+    .cartridge-slot-bar {
+      position: relative;
+      flex: 0 0 auto;
+      height: 30px;
+      background: #2C3128;
+      padding: 3px 10px 0;
+      display: flex;
+      align-items: flex-end;
+      justify-content: center;
+      z-index: 20;
+      border-bottom: 2px solid #1C2019;
+    }
+
+    .inserted-cart-lip {
+      width: 100%;
+      height: 25px;
+      background: linear-gradient(180deg, rgba(255,255,255,0.28) 0%, rgba(255,255,255,0) 28%), var(--cart-accent);
+      border: 2px solid rgba(25, 22, 20, 0.55);
+      border-bottom: none;
+      border-radius: 6px 6px 0 0;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      padding: 0 10px;
+      cursor: pointer;
+      box-shadow: inset 0 2px 0 rgba(255, 255, 255, 0.35), 0 -1px 4px rgba(0,0,0,0.25);
+      transition: transform 0.12s ease, filter 0.12s ease;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .inserted-cart-lip::before,
+    .inserted-cart-lip::after {
+      content: "";
+      position: absolute;
+      top: 4px;
+      bottom: 4px;
+      width: 22px;
+      background: repeating-linear-gradient(
+        180deg,
+        rgba(0,0,0,0.2) 0px,
+        rgba(0,0,0,0.2) 2px,
+        rgba(255,255,255,0.22) 2px,
+        rgba(255,255,255,0.22) 4px
+      );
+      pointer-events: none;
+    }
+    .inserted-cart-lip::before { left: 4px; }
+    .inserted-cart-lip::after { right: 4px; }
+
+    .inserted-cart-lip:hover {
+      filter: brightness(1.04);
+      transform: translateY(-1px);
+    }
+
+    .inserted-cart-lip:active {
+      transform: translateY(1px);
+    }
+
+    /* Top Pixel World Viewport (flexes cleanly so bottom controls never crop) */
+    .top-viewport {
+      position: relative;
+      width: 100%;
+      flex: 1 1 auto;
+      min-height: 150px;
+      background: #7EC8F8;
+      overflow: hidden;
+    }
+
+    canvas#worldCanvas {
+      width: 100%;
+      height: 100%;
+      display: block;
+      image-rendering: pixelated;
+      image-rendering: crisp-edges;
+      cursor: pointer;
+    }
+
+    /* Plastic Console Lower Body */
+    .console-body {
+      position: relative;
+      flex: 0 0 auto;
+      background: linear-gradient(180deg, var(--console-green-light) 0%, var(--console-green) 8%, #BDDA79 100%);
+      border-top: 4px solid #8CA452;
+      box-shadow: inset 0 4px 6px rgba(255, 255, 255, 0.5);
+      padding: 10px 16px 14px;
+      display: flex;
+      flex-direction: column;
+      justify-content: space-between;
+      gap: 7px;
+    }
+
+    /* Recessed LCD Bezel & Screen */
+    .lcd-bezel {
+      background: #ABB88A;
+      border-radius: 15px;
+      padding: 4px;
+      box-shadow:
+        inset 0 2px 4px rgba(55, 66, 34, 0.35),
+        0 2px 0 rgba(255, 255, 255, 0.55);
+    }
+
+    .lcd-screen {
+      position: relative;
+      background-color: var(--lcd-bg);
+      border: 3px solid var(--lcd-border);
+      border-radius: 11px;
+      padding: 8px 11px;
+      color: var(--lcd-ink);
+      box-shadow:
+        inset 0 3px 8px rgba(53, 61, 43, 0.25),
+        inset 0 0 0 2px rgba(255, 255, 255, 0.25);
+      cursor: pointer;
+      transition: transform 0.08s ease, filter 0.12s ease;
+      overflow: hidden;
+    }
+
+    .lcd-screen::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(rgba(53, 61, 43, 0.08) 1px, transparent 1px);
+      background-size: 3px 3px;
+      pointer-events: none;
+    }
+
+    .lcd-screen:active {
+      transform: scale(0.992);
+      filter: brightness(0.97);
+    }
+
+    /* Pixel HUD Buttons */
+    .hud-btn {
+      background: #FFFFFF;
+      border: 2px solid #231F20;
+      border-radius: 6px;
+      box-shadow: 0 2.5px 0 #231F20, inset 0 -2px 0 #DCE4EA;
+      transition: transform 0.06s ease, box-shadow 0.06s ease;
+    }
+    .hud-btn:active {
+      transform: translateY(2px);
+      box-shadow: 0 0.5px 0 #231F20;
+    }
+
+    .hud-badge {
+      background: rgba(255, 255, 255, 0.93);
+      border: 2px solid #231F20;
+      border-radius: 6px;
+      box-shadow: 0 2px 0 rgba(35, 31, 32, 0.45);
+    }
+
+    /* Dynamic Island Pill */
+    .dynamic-island {
+      background: #1B1E1D;
+      border: 2px solid #3B423F;
+      color: #F4F9EC;
+      border-radius: 999px;
+      box-shadow: 0 4px 12px rgba(0, 0, 0, 0.32), inset 0 1px 0 rgba(255, 255, 255, 0.15);
+      transition: all 0.28s cubic-bezier(0.34, 1.56, 0.64, 1);
+      transform-origin: top center;
+    }
+
+    .dynamic-island.hidden-island {
+      opacity: 0;
+      transform: translate(-50%, -18px) scale(0.75);
+      pointer-events: none;
+    }
+
+    .dynamic-island.visible-island {
+      opacity: 1;
+      transform: translate(-50%, 0) scale(1);
+    }
+
+    /* Toggle Switch */
+    .retro-switch {
+      width: 46px;
+      height: 21px;
+      background: #899672;
+      border: 2.5px solid #3E4533;
+      border-radius: 6px;
+      position: relative;
+      cursor: pointer;
+      box-shadow: inset 0 2px 4px rgba(0, 0, 0, 0.35), 0 1px 0 rgba(255, 255, 255, 0.5);
+      transition: background 0.2s ease;
+    }
+
+    .retro-switch-knob {
+      width: 21px;
+      height: 19px;
+      background: linear-gradient(180deg, var(--magenta-light) 0%, var(--magenta) 60%, var(--magenta-dark) 100%);
+      border: 2px solid #4A1437;
+      border-radius: 5px;
+      position: absolute;
+      top: -1.5px;
+      left: -1px;
+      box-shadow: 0 2px 0 #4A1437, inset 0 1.5px 0 rgba(255, 255, 255, 0.45);
+      transition: transform 0.2s cubic-bezier(0.34, 1.56, 0.64, 1);
+    }
+
+    .retro-switch.on .retro-switch-knob { transform: translateX(21px); }
+    .retro-switch.on { background: #9DB574; }
+
+    /* Horizontal Pill Buttons */
+    .pill-btn-well {
+      background: #A7C269;
+      padding: 3px;
+      border-radius: 999px;
+      box-shadow: inset 0 2px 3px rgba(66, 82, 32, 0.45), 0 1px 0 rgba(255, 255, 255, 0.5);
+    }
+
+    .pill-btn {
+      width: 64px;
+      height: 17px;
+      border-radius: 999px;
+      background: linear-gradient(180deg, var(--pill-light) 0%, var(--pill-dark) 55%, #323635 100%);
+      border: 2px solid #232625;
+      box-shadow: 0 3px 0 var(--pill-shadow), inset 0 1.5px 0 rgba(255, 255, 255, 0.3);
+      cursor: pointer;
+      transition: transform 0.06s ease, box-shadow 0.06s ease;
+    }
+
+    .pill-btn:active {
+      transform: translateY(2.5px);
+      box-shadow: 0 0.5px 0 var(--pill-shadow);
+    }
+
+    /* Big Magenta Action Buttons */
+    .action-btn-well {
+      width: 58px;
+      height: 58px;
+      border-radius: 50%;
+      background: #A4BF67;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      box-shadow: inset 0 3px 5px rgba(64, 80, 30, 0.45), 0 1.5px 0 rgba(255, 255, 255, 0.55);
+    }
+
+    .action-btn {
+      width: 48px;
+      height: 48px;
+      border-radius: 50%;
+      background: radial-gradient(circle at 35% 28%, var(--magenta-light) 0%, var(--magenta) 58%, #9E2674 100%);
+      border: 2.5px solid #591642;
+      box-shadow:
+        0 5px 0 var(--magenta-dark),
+        0 7px 10px rgba(45, 20, 36, 0.32),
+        inset 0 2px 3px rgba(255, 255, 255, 0.45);
+      cursor: pointer;
+      transition: transform 0.06s ease, box-shadow 0.06s ease;
+    }
+
+    .action-btn:active, .action-btn.pressed {
+      transform: translateY(4px);
+      box-shadow:
+        0 1px 0 var(--magenta-dark),
+        0 2px 4px rgba(45, 20, 36, 0.25),
+        inset 0 2px 4px rgba(0, 0, 0, 0.2);
+    }
+
+    .diagonal-pad {
+      position: relative;
+      width: 144px;
+      height: 92px;
+      flex-shrink: 0;
+    }
+
+    /* Compact adjustments for shorter viewports */
+    @media (max-height: 675px) {
+      .cartridge-slot-bar { height: 26px; }
+      .inserted-cart-lip { height: 22px; }
+      .console-body { padding: 7px 13px 9px; gap: 4px; }
+      .lcd-screen { padding: 6px 9px; }
+      #lcdPetCanvas { width: 42px; height: 38px; }
+      .diagonal-pad { width: 130px; height: 78px; }
+      .action-btn-well { width: 49px; height: 49px; }
+      .action-btn { width: 41px; height: 41px; }
+    }
+
+    /* Typography Classes */
+    .font-pixel-title { font-family: 'Press Start 2P', monospace; }
+    .font-pixel-ui { font-family: 'Silkscreen', monospace; }
+    .font-pixel-body { font-family: 'VT323', monospace; }
+
+    /* Custom Scrollbar */
+    .retro-scroll::-webkit-scrollbar { width: 6px; }
+    .retro-scroll::-webkit-scrollbar-track { background: #C4CCB4; border-radius: 4px; }
+    .retro-scroll::-webkit-scrollbar-thumb { background: #7A846C; border-radius: 4px; }
+
+    /* Modal Backdrop inside Console */
+    .console-modal {
+      position: absolute;
+      inset: 0;
+      background: rgba(24, 29, 21, 0.68);
+      backdrop-filter: blur(2px);
+      z-index: 40;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      padding: 12px;
+      animation: fadeIn 0.14s ease-out;
+    }
+
+    .retro-window {
+      width: 100%;
+      max-height: 90%;
+      background: #E8EEDB;
+      border: 3px solid #353D2B;
+      border-radius: 14px;
+      box-shadow: 0 7px 0 #353D2B, 0 16px 32px rgba(0, 0, 0, 0.35);
+      display: flex;
+      flex-direction: column;
+      overflow: hidden;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: scale(0.96); }
+      to { opacity: 1; transform: scale(1); }
+    }
+
+    @keyframes pulseDot {
+      0%, 100% { opacity: 1; }
+      50% { opacity: 0.35; }
+    }
+    .dot-blink { animation: pulseDot 1s infinite; }
+
+    /* ============================================================
+       AUTHENTIC GAME BOY CARTRIDGE DESIGN (Inspired by DMG Carts)
+       ============================================================ */
+    .gb-cart {
+      position: relative;
+      border-radius: 7px 3px 6px 6px;
+      background: var(--c-main, #F2C029);
+      border: 2px solid var(--c-border, #8F6B0B);
+      box-shadow:
+        inset 0 2px 0 rgba(255, 255, 255, 0.42),
+        inset 0 -3px 0 rgba(0, 0, 0, 0.22),
+        0 4px 0 rgba(0, 0, 0, 0.28);
+      overflow: hidden;
+      display: flex;
+      flex-direction: column;
+      padding: 5px 6px 6px;
+      transition: transform 0.12s ease, box-shadow 0.12s ease;
+    }
+
+    /* Classic top-right notch illusion */
+    .gb-cart::before {
+      content: "";
+      position: absolute;
+      top: -1px;
+      right: -1px;
+      width: 13%;
+      height: 8px;
+      background: var(--c-notch-bg, #E8EEDB);
+      border-left: 2px solid var(--c-border, #8F6B0B);
+      border-bottom: 2px solid var(--c-border, #8F6B0B);
+      border-bottom-left-radius: 3px;
+      z-index: 3;
+    }
+
+    .gb-cart-top {
+      display: flex;
+      align-items: center;
+      gap: 4px;
+      margin-top: 4px;
+      margin-bottom: 5px;
+    }
+
+    .gb-cart-ribs {
+      flex: 1;
+      height: 14px;
+      background: repeating-linear-gradient(
+        180deg,
+        rgba(0,0,0,0.22) 0px,
+        rgba(0,0,0,0.22) 2px,
+        rgba(255,255,255,0.26) 2px,
+        rgba(255,255,255,0.26) 4px
+      );
+      border-radius: 1px;
+    }
+
+    .gb-cart-pill {
+      flex: 0 0 auto;
+      padding: 2px 7px;
+      border-radius: 999px;
+      border: 1.5px solid rgba(0,0,0,0.22);
+      background: rgba(0,0,0,0.08);
+      box-shadow: inset 0 1.5px 2px rgba(0,0,0,0.2), 0 1px 0 rgba(255,255,255,0.28);
+      font-family: 'Silkscreen', monospace;
+      font-size: 6.5px;
+      font-weight: 700;
+      letter-spacing: 0.4px;
+      color: rgba(0,0,0,0.48);
+      text-shadow: 0 1px 0 rgba(255,255,255,0.3);
+      white-space: nowrap;
+    }
+
+    .gb-cart-sticker {
+      background: #CFD4D8;
+      border: 1.5px solid rgba(0,0,0,0.35);
+      border-radius: 4px;
+      padding: 2px;
+      display: flex;
+      align-items: stretch;
+      box-shadow: inset 0 1px 2px rgba(0,0,0,0.22);
+      flex: 1;
+      min-height: 62px;
+    }
+
+    .gb-cart-side-txt {
+      width: 11px;
+      flex-shrink: 0;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      writing-mode: vertical-rl;
+      font-family: 'Silkscreen', monospace;
+      font-size: 4.5px;
+      color: #41474D;
+      letter-spacing: 0.3px;
+      overflow: hidden;
+    }
+
+    .gb-cart-art {
+      flex: 1;
+      border-radius: 2px;
+      background: var(--c-art-bg, linear-gradient(180deg, #FFF7D6 0%, #FFE48A 100%));
+      border: 1px solid rgba(0,0,0,0.25);
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      padding: 4px 2px;
+      position: relative;
+      overflow: hidden;
+    }
+
+    .gb-cart-arrow {
+      width: 0;
+      height: 0;
+      margin: 4px auto 0;
+      border-left: 7px solid transparent;
+      border-right: 7px solid transparent;
+      border-top: 7px solid rgba(0,0,0,0.22);
+      filter: drop-shadow(0 1px 0 rgba(255,255,255,0.3));
+    }
+
+    /* Large Cartridge in Swap Animation */
+    .gb-cart.gb-cart-lg {
+      width: 186px;
+      height: 204px;
+      padding: 8px 10px 10px;
+      border-width: 3px;
+      border-radius: 10px 4px 8px 8px;
+      --c-notch-bg: #171B15;
+      box-shadow:
+        inset 0 3px 0 rgba(255,255,255,0.45),
+        inset 0 -5px 0 rgba(0,0,0,0.25),
+        0 14px 28px rgba(0,0,0,0.55);
+    }
+    .gb-cart.gb-cart-lg::before { width: 22px; height: 14px; border-width: 3px; }
+    .gb-cart.gb-cart-lg .gb-cart-ribs { height: 22px; }
+    .gb-cart.gb-cart-lg .gb-cart-pill { font-size: 9px; padding: 3px 12px; }
+    .gb-cart.gb-cart-lg .gb-cart-sticker { min-height: 112px; padding: 3px; }
+    .gb-cart.gb-cart-lg .gb-cart-side-txt { width: 16px; font-size: 6px; }
+    .gb-cart.gb-cart-lg .gb-cart-arrow { border-left-width: 12px; border-right-width: 12px; border-top-width: 11px; margin-top: 7px; }
+
+    /* ============================================================
+       CARTRIDGE SWAP ANIMATION OVERLAY
+       ============================================================ */
+    .swap-overlay {
+      position: absolute;
+      inset: 0;
+      z-index: 60;
+      background: radial-gradient(circle at 50% 45%, rgba(34, 41, 31, 0.92), rgba(16, 20, 15, 0.97));
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      overflow: hidden;
+      pointer-events: all;
+    }
+
+    .swap-slot-guide {
+      position: relative;
+      width: 214px;
+      height: 240px;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .swap-slot-mouth {
+      position: absolute;
+      bottom: 8px;
+      left: 0;
+      right: 0;
+      height: 46px;
+      background: linear-gradient(180deg, #8DA654 0%, #C5E084 22%, #A6BF68 100%);
+      border: 3px solid #353D2B;
+      border-radius: 10px;
+      box-shadow: inset 0 6px 8px rgba(0,0,0,0.35), 0 8px 20px rgba(0,0,0,0.5);
+      z-index: 4;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+    }
+
+    .swap-slot-mouth::before {
+      content: "CARTRIDGE SLOT";
+      font-family: 'Press Start 2P', monospace;
+      font-size: 7px;
+      color: #354026;
+      opacity: 0.7;
+    }
+
+    .swap-cart-holder {
+      position: absolute;
+      bottom: 24px;
+      z-index: 2;
+      will-change: transform, opacity;
+    }
+
+    .anim-eject {
+      animation: cartEjectUp 0.44s cubic-bezier(0.55, 0.06, 0.68, 0.19) forwards;
+    }
+
+    @keyframes cartEjectUp {
+      0%   { transform: translateY(28px) scale(0.98); opacity: 1; }
+      18%  { transform: translateY(34px) scale(0.98); opacity: 1; }
+      100% { transform: translateY(-280px) rotate(-4deg) scale(1.03); opacity: 0; }
+    }
+
+    .anim-insert {
+      animation: cartInsertDown 0.52s cubic-bezier(0.22, 1, 0.36, 1) forwards;
+    }
+
+    @keyframes cartInsertDown {
+      0%   { transform: translateY(-270px) rotate(3deg) scale(1.04); opacity: 0.2; }
+      55%  { transform: translateY(6px) rotate(0deg) scale(1); opacity: 1; }
+      82%  { transform: translateY(34px) scale(0.98); opacity: 1; }
+      100% { transform: translateY(28px) scale(0.98); opacity: 1; }
+    }
+
+    /* Classic Game Boy LCD Boot Screen */
+    .gb-boot-screen {
+      position: absolute;
+      inset: 0;
+      background: #D8DFC8;
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      justify-content: center;
+      z-index: 10;
+      animation: bootFadeIn 0.14s ease-out;
+    }
+
+    .gb-boot-screen::after {
+      content: "";
+      position: absolute;
+      inset: 0;
+      background-image: radial-gradient(rgba(53, 61, 43, 0.11) 1px, transparent 1px);
+      background-size: 3px 3px;
+      pointer-events: none;
+    }
+
+    .boot-logo-drop {
+      animation: bootLogoDrop 0.62s cubic-bezier(0.18, 0.89, 0.32, 1.08) forwards;
+    }
+
+    @keyframes bootFadeIn {
+      from { opacity: 0; }
+      to { opacity: 1; }
+    }
+
+    @keyframes bootLogoDrop {
+      0%   { transform: translateY(-130px); opacity: 0.4; }
+      75%  { transform: translateY(4px); opacity: 1; }
+      100% { transform: translateY(0); opacity: 1; }
+    }
+  </style>
+</head>
+<body>
+
+  <main class="console-frame" id="consoleFrame">
+    <!-- TOP PHYSICAL CARTRIDGE SLOT BAR -->
+    <div class="cartridge-slot-bar">
+      <button id="cartridgeLipBtn" onclick="openModal('cartridges')" title="Ganti Cartridge Mode Aktivitas" class="inserted-cart-lip">
+        <span class="w-5"></span>
+        <span id="cartLipLabel" class="font-pixel-title text-[8px] text-[#1D1B18] tracking-tight truncate px-2 drop-shadow-[0_1px_0_rgba(255,255,255,0.45)]">
+          📚 CART: BELAJAR ▾
+        </span>
+        <span class="font-pixel-ui text-[9px] font-bold text-[#1D1B18]/80 mr-5">⇅</span>
+      </button>
+    </div>
+
+    <!-- TOP SCREEN: 1:1 PIXEL ART WORLD -->
+    <section class="top-viewport" id="topViewport">
+      <canvas id="worldCanvas"></canvas>
+
+      <!-- Top HUD Overlay -->
+      <div class="absolute top-2 left-2.5 right-2.5 flex items-start justify-between pointer-events-none z-10">
+        <!-- Left: Pet Coins & Monthly Balance Pill -->
+        <div class="flex items-center gap-1.5 pointer-events-auto">
+          <button onclick="openModal('prize')" title="Koin Pet (Toko & Hadiah)" class="hud-badge px-2 py-1 flex items-center gap-1 active:translate-y-0.5 transition-transform">
+            <svg width="14" height="14" viewBox="0 0 8 8" shape-rendering="crispEdges">
+              <rect x="3" y="0" width="2" height="1" fill="#593A0E"/>
+              <rect x="2" y="1" width="1" height="1" fill="#593A0E"/>
+              <rect x="3" y="1" width="2" height="1" fill="#FFF394"/>
+              <rect x="5" y="1" width="1" height="1" fill="#593A0E"/>
+              <rect x="1" y="2" width="1" height="4" fill="#593A0E"/>
+              <rect x="6" y="2" width="1" height="4" fill="#593A0E"/>
+              <rect x="2" y="2" width="2" height="2" fill="#FFE047"/>
+              <rect x="4" y="2" width="2" height="2" fill="#F5A623"/>
+              <rect x="2" y="4" width="2" height="2" fill="#F5A623"/>
+              <rect x="4" y="4" width="2" height="2" fill="#D47A08"/>
+              <rect x="2" y="6" width="1" height="1" fill="#593A0E"/>
+              <rect x="3" y="6" width="2" height="1" fill="#D47A08"/>
+              <rect x="5" y="6" width="1" height="1" fill="#593A0E"/>
+              <rect x="3" y="7" width="2" height="1" fill="#593A0E"/>
+            </svg>
+            <span id="hudCoins" class="font-pixel-ui font-bold text-[10.5px] text-[#231F20]">25</span>
+          </button>
+
+          <button onclick="openModal('money')" title="Monthly Money Tracker (Pemasukan & Pengeluaran)" class="hud-badge px-2 py-1 flex items-center gap-1 active:translate-y-0.5 transition-transform">
+            <span class="text-[11px] leading-none">💰</span>
+            <span id="hudBalance" class="font-pixel-ui font-bold text-[10px] text-[#1F5E3B]">Rp 0</span>
+          </button>
+        </div>
+
+        <!-- Right: Quick Log '+LOG', Cloud Sync, & Settings Gear (Separated!) -->
+        <div class="flex items-center gap-1.5 pointer-events-auto">
+          <button onclick="openQuickLogModal()" title="Catat Aktivitas & Pengeluaran" aria-label="Catat Aktivitas" class="hud-btn px-2 h-8 flex items-center justify-center font-pixel-ui font-bold text-[10px] text-[#231F20]">
+            +LOG
+          </button>
+          <button onclick="openModal('cloud')" title="Cloud Sync & ID Akun" aria-label="Cloud Sync" class="hud-btn w-8 h-8 flex items-center justify-center text-[#231F20]">
+            <span id="hudCloudIcon" class="text-[13px] leading-none">☁️</span>
+          </button>
+          <button onclick="openModal('settings')" title="Pengaturan Aplikasi" aria-label="Pengaturan" class="hud-btn w-8 h-8 flex items-center justify-center text-[#231F20]">
+            <svg width="15" height="15" viewBox="0 0 8 8" shape-rendering="crispEdges">
+              <rect x="3" y="0" width="2" height="1" fill="#231F20"/>
+              <rect x="1" y="1" width="1" height="1" fill="#231F20"/>
+              <rect x="6" y="1" width="1" height="1" fill="#231F20"/>
+              <rect x="2" y="1" width="4" height="6" fill="#231F20"/>
+              <rect x="1" y="2" width="6" height="4" fill="#231F20"/>
+              <rect x="0" y="3" width="8" height="2" fill="#231F20"/>
+              <rect x="3" y="7" width="2" height="1" fill="#231F20"/>
+              <rect x="1" y="6" width="1" height="1" fill="#231F20"/>
+              <rect x="6" y="6" width="1" height="1" fill="#231F20"/>
+              <rect x="3" y="3" width="2" height="2" fill="#FFFFFF"/>
+            </svg>
+          </button>
+      <!-- Dynamic Island Live Stopwatch Pill (Can be started & stopped anytime) -->
+      <div id="dynamicIsland" onclick="openModal('life')" title="Klik untuk detail aktivitas • tekan ▶/⏸ untuk mulai atau stop timer" class="dynamic-island visible-island absolute top-11 left-1/2 pl-3 pr-1.5 py-1 flex items-center gap-2 cursor-pointer z-10 max-w-[92%]">
+        <span id="islandDot" class="w-2 h-2 rounded-full bg-[#B5BFA8] flex-shrink-0"></span>
+        <span id="islandTimerText" class="font-pixel-ui text-[10.5px] font-bold tracking-tight whitespace-nowrap truncate">
+          00:00 • 📚 Belajar
+        </span>
+        <button id="islandToggleBtn" onclick="toggleSessionTimer(event)" title="Mulai Timer" aria-label="Mulai atau Stop Timer" class="ml-0.5 px-1.5 py-0.5 rounded-full bg-[#C5E084] text-[#1B1E1D] font-pixel-ui text-[9px] font-bold leading-none active:scale-95 transition-transform flex-shrink-0">
+          ▶
+        </button>
+      </div>
+
+      <!-- Floating Toast Notification (High z-index so visible even over modals) -->
+      <div id="worldToast" class="opacity-0 pointer-events-none transition-all duration-300 absolute bottom-2.5 left-1/2 -translate-x-1/2 bg-[#1E2320]/95 text-[#F4F9EC] border-2 border-[#C5E084] px-3 py-1 rounded-full font-pixel-ui text-[10px] whitespace-nowrap shadow-lg z-50 max-w-[92%] truncate">
+        Siap menjalani hari!
+      </div>
+    </section>
+
+    <!-- LOWER PLASTIC CONSOLE BODY -->
+    <section class="console-body">
+      <!-- MIDDLE SCREEN: MONOCHROME LCD -->
+      <div class="lcd-bezel">
+        <div class="lcd-screen" onclick="openModal('life')" title="Klik untuk buka Daily Life Tracker & To-Do List">
+          <div class="grid grid-cols-12 items-center gap-2 relative z-10">
+            <!-- Left Column: Monochrome Chibi Cat Sprite & Editable Name -->
+            <div class="col-span-5 flex flex-col items-center justify-center border-r-2 border-[#7A846C]/60 pr-2 py-0.5">
+              <canvas id="lcdPetCanvas" width="28" height="26" class="w-13 h-12 mb-0.5" style="image-rendering: pixelated;"></canvas>
+              <div class="flex items-center justify-center gap-1 max-w-full" onclick="event.stopPropagation()">
+                <span id="lcdPetName" onclick="startRenamePet()" class="font-pixel-ui text-[11px] font-bold tracking-tight truncate max-w-[84px] text-[#2F3725] cursor-text" title="Klik untuk ubah nama">
+                  Mochi
+                </span>
+                <input id="lcdPetInput" type="text" maxlength="12" class="hidden w-20 bg-[#C7D0B6] border border-[#353D2B] px-1 py-0 text-[11px] font-pixel-ui text-[#2F3725] outline-none rounded" onblur="finishRenamePet()" onkeydown="if(event.key==='Enter') finishRenamePet()" />
+                <button onclick="startRenamePet()" aria-label="Edit Nama" class="text-[#353D2B] hover:text-[#1F2418] p-0.5 flex-shrink-0">
+                  <svg width="13" height="13" viewBox="0 0 24 24" fill="none" xmlns="http://www.w3.org/2000/svg">
+                    <g transform="rotate(45 12 12)">
+                      <rect x="8.6" y="1.6" width="6.8" height="4.1" rx="1.6" fill="currentColor"/>
+                      <rect x="8.6" y="7.3" width="6.8" height="9.2" fill="currentColor"/>
+                      <path fill-rule="evenodd" clip-rule="evenodd" d="M8.6 16.3H15.4L12.6 22.1C12.35 22.6 11.65 22.6 11.4 22.1L8.6 16.3ZM10.4 17.6H13.6L12 20.5L10.4 17.6Z" fill="currentColor"/>
+                    </g>
+                  </svg>
+                </button>
+              </div>
+            </div>
+
+            <!-- Right Column: Stats (Streak, Mood, Energy) -->
+            <div class="col-span-7 pl-1.5 flex flex-col justify-between gap-1 font-pixel-ui">
+              <div class="flex items-center justify-between gap-1">
+                <span class="text-[#4C563F] font-bold text-[10.5px]">Streak</span>
+                <span id="lcdStreak" class="font-bold text-[#2B3321] text-[10.5px]">1 Days</span>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="text-[#4C563F] font-bold text-[10.5px]">Mood</span>
+                <div id="lcdMoodIcons" class="flex items-center gap-1"></div>
+              </div>
+              <div class="flex items-center justify-between">
+                <span class="text-[#4C563F] font-bold text-[10.5px]">Energy</span>
+                <div id="lcdEnergyIcons" class="flex items-center gap-1"></div>
+              </div>
+            </div>
+          </div>
+
+          <div class="mt-1.5 pt-1 border-t border-[#7A846C]/35 flex items-center justify-between text-[9.5px] font-pixel-ui text-[#535E45] relative z-10">
+            <span id="lcdSummaryLine" class="truncate max-w-[66%]">Hari ini: 0 log • Rp 0</span>
+            <span class="font-bold underline">Tracker ▸</span>
+          </div>
+        </div>
+      </div>
+
+      <!-- CONSOLE CONTROLS AREA -->
+      <div class="flex flex-col justify-between pt-0.5 pb-0.5 gap-1">
+        <!-- Dynamic Island Toggle Row -->
+        <div class="flex items-center justify-between px-1">
+          <div class="flex items-center gap-2.5">
+            <span class="font-pixel-title text-[8px] text-[#28301E] tracking-tight">Dynamic island</span>
+            <button id="islandSwitch" onclick="toggleDynamicIsland()" role="switch" aria-checked="true" class="retro-switch on" aria-label="Toggle Dynamic Island">
+              <div class="retro-switch-knob"></div>
+            </button>
+          </div>
+        </div>
+
+        <!-- Bottom Controls: Left Pill Buttons & Right Diagonal Magenta Buttons -->
+        <div class="flex items-end justify-between mt-0.5">
+          <!-- Left: Pets & Scenes Pill Buttons -->
+          <div class="flex items-center gap-4 pb-1 pl-1">
+            <div class="flex flex-col items-center gap-1.5">
+              <div class="pill-btn-well">
+                <button onclick="openModal('pets')" class="pill-btn block" aria-label="Pets"></button>
+              </div>
+              <span class="font-pixel-title text-[8px] text-[#28301E]">Pets</span>
+            </div>
+
+            <div class="flex flex-col items-center gap-1.5">
+              <div class="pill-btn-well">
+                <button onclick="openModal('scenes')" class="pill-btn block" aria-label="Scenes"></button>
+              </div>
+              <span class="font-pixel-title text-[8px] text-[#28301E]">Scenes</span>
+            </div>
+          </div>
+
+          <!-- Right: Diagonal Game Boy Style F & P Buttons -->
+          <div class="diagonal-pad">
+            <div class="absolute left-1 bottom-0.5 flex flex-col items-center">
+              <div class="action-btn-well">
+                <button id="btnFocus" onclick="pressFButton()" class="action-btn" title="Daily Life Tracker & To-Do List" aria-label="Tombol F - Daily Life Tracker"></button>
+              </div>
+              <span class="font-pixel-title text-[8.5px] text-[#354026] self-end -mt-1 mr-0.5">F</span>
+            </div>
+
+            <div class="absolute right-1 top-0 flex flex-col items-center">
+              <div class="action-btn-well">
+                <button id="btnPlan" onclick="pressPButton()" class="action-btn" title="Monthly Money Tracker" aria-label="Tombol P - Money Tracker"></button>
+              </div>
+              <span class="font-pixel-title text-[8.5px] text-[#354026] self-end -mt-1 mr-0.5">P</span>
+            </div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <!-- CARTRIDGE SWAP ANIMATION OVERLAY -->
+    <div id="swapOverlay" class="swap-overlay hidden">
+      <p id="swapStatusText" class="font-pixel-title text-[9px] text-[#E6F2C9] mb-4 tracking-wider uppercase">EJECTING CARTRIDGE...</p>
+      <div class="swap-slot-guide">
+        <div id="swapCartHolder" class="swap-cart-holder"></div>
+        <div class="swap-slot-mouth"></div>
+      </div>
+      <div id="bootScreen" class="gb-boot-screen hidden">
+        <div id="bootLogoWrap" class="boot-logo-drop flex flex-col items-center gap-2 relative z-10 px-6 text-center">
+          <div id="bootCartIcon" class="text-4xl">📚</div>
+          <div class="font-pixel-title text-[16px] text-[#2A3321] tracking-wider">COZY BOY<span class="text-[9px] align-top">®</span></div>
+          <div id="bootCartName" class="font-pixel-ui text-[12px] font-bold px-3 py-0.5 rounded border-2 border-[#353D2B] bg-[#C5E084] text-[#242C1C]">
+            MODE: BELAJAR
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <!-- RETRO MODAL OVERLAY -->
+    <div id="modalOverlay" class="console-modal hidden" onclick="if(event.target===this) closeModal()">
+      <div class="retro-window">
+        <div class="bg-[#7A846C] text-[#F4F8EC] px-3.5 py-2.5 flex items-center justify-between border-b-2 border-[#353D2B]">
+          <h2 id="modalTitle" class="font-pixel-title text-[9px] tracking-wide uppercase truncate pr-2">DAILY TRACKER</h2>
+          <button onclick="closeModal()" class="bg-[#C23B93] text-white border-2 border-[#353D2B] w-6 h-6 rounded flex items-center justify-center font-pixel-title text-[9px] active:translate-y-0.5 flex-shrink-0">
+            X
+          </button>
+        </div>
+        <div id="modalBody" class="p-3 overflow-y-auto retro-scroll flex-1 space-y-3 font-pixel-body text-[19px] leading-snug text-[#2B3321]">
+        </div>
+      </div>
+    </div>
+  </main>
+
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-app.js";
+    import { getAuth, signInAnonymously, signInWithCustomToken } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-auth.js";
+    import { getFirestore, doc, setDoc, onSnapshot } from "https://www.gstatic.com/firebasejs/11.6.1/firebase-firestore.js";
+
+    /******************************************************************
+     * 1. 8-BIT WEB AUDIO SOUND, CARTRIDGE SFX & COZY LO-FI SYNTH
+     ******************************************************************/
+    const SoundFX = {
+      ctx: null,
+      lofiTimer: null,
+      chordStep: 0,
+      init() {
+        if (!this.ctx) {
+          const AudioCtx = window.AudioContext || window.webkitAudioContext;
+          if (AudioCtx) this.ctx = new AudioCtx();
+        }
+        if (this.ctx && this.ctx.state === 'suspended') this.ctx.resume();
+      },
+      playTone(freq, type = 'square', duration = 0.08, delay = 0, vol = 0.065) {
+        if (!state.soundEnabled) return;
+        try {
+          this.init();
+          if (!this.ctx) return;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          osc.frequency.setValueAtTime(freq, this.ctx.currentTime + delay);
+          gain.gain.setValueAtTime(vol, this.ctx.currentTime + delay);
+          gain.gain.exponentialRampToValueAtTime(0.001, this.ctx.currentTime + delay + duration);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(this.ctx.currentTime + delay);
+          osc.stop(this.ctx.currentTime + delay + duration);
+        } catch (e) {}
+      },
+      playSweep(startFreq, endFreq, type = 'triangle', duration = 0.16, delay = 0, vol = 0.07) {
+        if (!state.soundEnabled) return;
+        try {
+          this.init();
+          if (!this.ctx) return;
+          const osc = this.ctx.createOscillator();
+          const gain = this.ctx.createGain();
+          osc.type = type;
+          const t0 = this.ctx.currentTime + delay;
+          osc.frequency.setValueAtTime(startFreq, t0);
+          osc.frequency.exponentialRampToValueAtTime(endFreq, t0 + duration);
+          gain.gain.setValueAtTime(vol, t0);
+          gain.gain.exponentialRampToValueAtTime(0.001, t0 + duration);
+          osc.connect(gain);
+          gain.connect(this.ctx.destination);
+          osc.start(t0);
+          osc.stop(t0 + duration);
+        } catch (e) {}
+      },
+      playLofiChord() {
+        if (!state.lofiMusicOn) return;
+        try {
+          this.init();
+          if (!this.ctx) return;
+          const chords = [
+            [174.61, 220.00, 261.63, 329.63],
+            [164.81, 196.00, 246.94, 293.66],
+            [146.83, 174.61, 220.00, 261.63],
+            [130.81, 164.81, 196.00, 246.94]
+          ];
+          const notes = chords[this.chordStep % chords.length];
+          this.chordStep++;
+          notes.forEach((freq, idx) => {
+            const osc = this.ctx.createOscillator();
+            const gain = this.ctx.createGain();
+            osc.type = 'triangle';
+            const start = this.ctx.currentTime + idx * 0.05;
+            osc.frequency.setValueAtTime(freq, start);
+            gain.gain.setValueAtTime(0.001, start);
+            gain.gain.linearRampToValueAtTime(0.022, start + 0.18);
+            gain.gain.exponentialRampToValueAtTime(0.0008, start + 2.4);
+            osc.connect(gain);
+            gain.connect(this.ctx.destination);
+            osc.start(start);
+            osc.stop(start + 2.5);
+          });
+        } catch (e) {}
+      },
+      syncLofiMusic() {
+        if (state.lofiMusicOn) {
+          if (!this.lofiTimer) {
+            this.playLofiChord();
+            this.lofiTimer = setInterval(() => this.playLofiChord(), 2800);
+          }
+        } else if (this.lofiTimer) {
+          clearInterval(this.lofiTimer);
+          this.lofiTimer = null;
+        }
+      },
+      click() { this.playTone(520, 'square', 0.05, 0, 0.05); },
+      toggle(on) {
+        this.playTone(on ? 440 : 620, 'square', 0.05, 0, 0.05);
+        this.playTone(on ? 660 : 380, 'square', 0.07, 0.05, 0.05);
+      },
+      cartEject() {
+        this.playTone(180, 'square', 0.04, 0, 0.07);
+        this.playSweep(240, 560, 'triangle', 0.22, 0.04, 0.07);
+      },
+      cartInsert() {
+        this.playSweep(480, 140, 'triangle', 0.24, 0, 0.07);
+        this.playTone(110, 'square', 0.06, 0.24, 0.11);
+        this.playTone(260, 'square', 0.04, 0.27, 0.08);
+      },
+      gameboyBoot() {
+        this.playTone(1046.50, 'square', 0.11, 0, 0.065);
+        this.playTone(2093.00, 'square', 0.42, 0.11, 0.065);
+      },
+      coin() {
+        this.playTone(987.77, 'square', 0.06, 0, 0.065);
+        this.playTone(1318.51, 'square', 0.14, 0.06, 0.065);
+      },
+      heart() {
+        this.playTone(523.25, 'triangle', 0.08, 0, 0.09);
+        this.playTone(659.25, 'triangle', 0.08, 0.08, 0.09);
+        this.playTone(783.99, 'triangle', 0.14, 0.16, 0.09);
+      },
+      shock() {
+        this.playTone(320, 'sawtooth', 0.06, 0, 0.07);
+        this.playTone(720, 'sawtooth', 0.1, 0.05, 0.07);
+      },
+      sad() {
+        this.playTone(392, 'triangle', 0.12, 0, 0.08);
+        this.playTone(330, 'triangle', 0.18, 0.12, 0.08);
+      },
+      fanfare() {
+        [523.25, 659.25, 783.99, 1046.5].forEach((n, i) => this.playTone(n, 'square', 0.12, i * 0.1, 0.07));
+      }
+    };
+
+    /******************************************************************
+     * 2. CARTRIDGES, PETS, SCENES & STATE DEFINITIONS
+     ******************************************************************/
+    const STORAGE_KEY = 'cozyboy_cartridge_v2';
+
+    const SHELL_PRESETS = [
+      { id: 'yellow', name: 'Pikachu Yellow', main: '#F4C424', border: '#9E7808', text: '#241C04', artBg: 'linear-gradient(180deg, #FFF7CC 0%, #FFE066 100%)' },
+      { id: 'pink',   name: 'Jiggly Pink',    main: '#E64D99', border: '#8C1D56', text: '#FFF4FA', artBg: 'linear-gradient(180deg, #FFE4F2 0%, #FFAFD6 100%)' },
+      { id: 'green',  name: 'Leaf Green',     main: '#249E48', border: '#115926', text: '#F2FFF5', artBg: 'linear-gradient(180deg, #DCFFE5 0%, #8CE8A4 100%)' },
+      { id: 'grey',   name: 'Classic DMG',    main: '#A9B0B8', border: '#555C63', text: '#1C2024', artBg: 'linear-gradient(180deg, #F5F7FA 0%, #D6DCE3 100%)' },
+      { id: 'blue',   name: 'Sky Blue',       main: '#4B96E8', border: '#1E528F', text: '#F4F9FF', artBg: 'linear-gradient(180deg, #DEF0FF 0%, #99CCFF 100%)' },
+      { id: 'purple', name: 'Grape Violet',   main: '#8D63D9', border: '#4A2B82', text: '#FAF6FF', artBg: 'linear-gradient(180deg, #F0E6FF 0%, #C8B0FA 100%)' }
+    ];
+
+    const DEFAULT_CARTRIDGES = [
+      {
+        id: 'study',
+        name: 'Belajar',
+        code: 'DMG-STDY-ID',
+        icon: '📚',
+        shell: 'yellow',
+        propType: 'study',
+        defaultScene: 'library',
+        placeholder: 'Misal: Review Kalkulus / Baca Jurnal',
+        desc: 'Fokus belajar, kuliah & baca materi'
+      },
+      {
+        id: 'eat',
+        name: 'Makan & Jajan',
+        code: 'DMG-FOOD-ID',
+        icon: '🍜',
+        shell: 'pink',
+        propType: 'eat',
+        defaultScene: 'cafe',
+        placeholder: 'Misal: Makan siang ramen / Ngopi sore',
+        desc: 'Catat makan, kafe, jajan & biayanya'
+      },
+      {
+        id: 'outing',
+        name: 'Pergi & Jalan',
+        code: 'DMG-TRIP-ID',
+        icon: '🚆',
+        shell: 'green',
+        propType: 'outing',
+        defaultScene: 'transit',
+        placeholder: 'Misal: Ke kampus / Hangout ke taman',
+        desc: 'Perjalanan, nongkrong, transport & tiket'
+      },
+      {
+        id: 'work',
+        name: 'Kerja & Proyek',
+        code: 'DMG-WORK-ID',
+        icon: '💻',
+        shell: 'grey',
+        propType: 'work',
+        defaultScene: 'dorm',
+        placeholder: 'Misal: Coding fitur baru / Meeting',
+        desc: 'Kerja fokus, coding, freelance & tugas'
+      },
+      {
+        id: 'hobby',
+        name: 'Hobi & Santai',
+        code: 'DMG-COZY-ID',
+        icon: '🎨',
+        shell: 'blue',
+        propType: 'hobby',
+        defaultScene: 'park',
+        placeholder: 'Misal: Gambar santai / Olahraga sore',
+        desc: 'Me-time, main game, olahraga & self-care'
+      }
+    ];
+
+    const PET_VARIANTS = [
+      {
+        id: 'mochi', name: 'Mochi (Putih)', desc: 'Putih bulat menggemaskan & pipi pink',
+        fur: '#FFFFFF', shade1: '#E2E4EC', shade2: '#C8CCD8', belly: '#FFFFFF',
+        earInner: '#FFB5C5', cheek: '#FF9EB5', eyeColor: '#231F20', stripe: null, patch1: null, patch2: null
+      },
+      {
+        id: 'goma', name: 'Goma (Hitam)', desc: 'Kucing hitam kecil bermata kuning besar',
+        fur: '#2E2F38', shade1: '#22232B', shade2: '#181920', belly: '#373944',
+        earInner: '#5E4B56', cheek: '#B85C75', eyeColor: '#FFD54F', stripe: null, patch1: null, patch2: null
+      },
+      {
+        id: 'oren', name: 'Oren (Tabby)', desc: 'Oranye-putih belang hangat & ceria',
+        fur: '#FFB36B', shade1: '#F09A4E', shade2: '#D98038', belly: '#FFF8F0',
+        earInner: '#FFAD9E', cheek: '#FF8599', eyeColor: '#231F20', stripe: '#E0823D', patch1: null, patch2: null
+      },
+      {
+        id: 'calico', name: 'Calico (Belang Tiga)', desc: 'Krim-oranye-cokelat klasik yang manis',
+        fur: '#FFFDF7', shade1: '#EDE6D8', shade2: '#D8CEBC', belly: '#FFFFFF',
+        earInner: '#FFB5C5', cheek: '#FF9EB5', eyeColor: '#231F20', stripe: null, patch1: '#F59E42', patch2: '#5C4033'
+      }
+    ];
+
+    const SCENES = [
+      { id: 'library', name: 'Perpustakaan Senja', tag: 'Belajar 1', desc: 'Rak kayu hangat, jendela lengkung senja & lampu belajar klasik' },
+      { id: 'seaside_study', name: 'Ruang Baca Tepi Laut', tag: 'Belajar 2', desc: 'Tirai berkibar, mercusuar, perahu layar & angin pantai cerah' },
+      { id: 'cafe', name: 'Kafe Kopi & Pastry', tag: 'Makan 1', desc: 'Lampu gantung hangat, etalase pastry & aroma espresso sore' },
+      { id: 'kitchen', name: 'Dapur Pagi Cerah', tag: 'Makan 2', desc: 'Keramik pastel, jendela kebun pagi, teko & suasana sarapan' },
+      { id: 'dorm', name: 'Studio Kerja Malam', tag: 'Kerja', desc: 'Jendela hujan kota malam, lampu peri hangat & setup desk lo-fi' },
+      { id: 'transit', name: 'Kereta Komuter', tag: 'Pergi', desc: 'Gerbong senja bergerak, pegangan gantung & parallax' },
+      { id: 'park', name: 'Taman Kota Cerah', tag: 'Santai', desc: 'Pohon rimbun, bangku taman & kupu-kupu santai' }
+    ];
+
+    const SHOP_ITEMS = [
+      { id: 'ikan', name: 'Salmon Panggang', icon: '🐟', desc: 'Camilan favorit kucing • Mood +1', cost: 10 },
+      { id: 'matcha', name: 'Matcha Latte', icon: '🍵', desc: 'Minuman hangat penambah fokus • Energy +1', cost: 10 },
+      { id: 'bantal', name: 'Bantal Awan', icon: '☁️', desc: 'Tidur siang super nyenyak • Energy +2', cost: 15 },
+      { id: 'bola', name: 'Bola Benang Pink', icon: '🧶', desc: 'Main lompat-lompat ceria • Mood +2', cost: 15 },
+      { id: 'kacamata', name: 'Kacamata Pintar', icon: '👓', desc: 'Aksesoris permanen biar makin fokus', cost: 30 },
+      { id: 'headphone', name: 'Headphone Lo-Fi', icon: '🎧', desc: 'Aksesoris permanen temani sesi kerja', cost: 40 }
+    ];
+
+    /******************************************************************
+     * 3. DATE, CURRENCY & TEXT HELPER UTILITIES
+     ******************************************************************/
+    function escapeHtml(str) {
+      return String(str ?? '')
+        .replace(/&/g, '&amp;')
+        .replace(/</g, '&lt;')
+        .replace(/>/g, '&gt;')
+        .replace(/"/g, '&quot;')
+        .replace(/'/g, '&#39;');
+    }
+
+    function getTodayDateKey(date = new Date()) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, '0');
+      const d = String(date.getDate()).padStart(2, '0');
+      return `${y}-${m}-${d}`;
+    }
+
+    function getCurrentMonthKey(date = new Date()) {
+      const y = date.getFullYear();
+      const m = String(date.getMonth() + 1).padStart(2, '0');
+      return `${y}-${m}`;
+    }
+
+    function shiftMonthKey(monthKey, delta) {
+      const [y, m] = monthKey.split('-').map(Number);
+      const dt = new Date(y, (m - 1) + delta, 1);
+      return getCurrentMonthKey(dt);
+    }
+
+    function formatMonthLabel(monthKey) {
+      const months = [
+        'Januari', 'Februari', 'Maret', 'April', 'Mei', 'Juni',
+        'Juli', 'Agustus', 'September', 'Oktober', 'November', 'Desember'
+      ];
+      const [y, m] = monthKey.split('-').map(Number);
+      return `${months[(m - 1) % 12] || 'Bulan'} ${y}`;
+    }
+
+    function formatTimeStr(date = new Date()) {
+      const hh = String(date.getHours()).padStart(2, '0');
+      const mm = String(date.getMinutes()).padStart(2, '0');
+      return `${hh}:${mm}`;
+    }
+
+    function formatStopwatch(totalSec) {
+      const sec = Math.max(0, Math.floor(totalSec));
+      const h = Math.floor(sec / 3600);
+      const m = Math.floor((sec % 3600) / 60);
+      const s = sec % 60;
+      const pad = n => String(n).padStart(2, '0');
+      return h > 0 ? `${pad(h)}:${pad(m)}:${pad(s)}` : `${pad(m)}:${pad(s)}`;
+    }
+
+    function formatRp(amount, compact = false) {
+      const num = Number(amount) || 0;
+      const sign = num < 0 ? '-' : '';
+      const abs = Math.abs(num);
+      if (compact) {
+        if (abs >= 1000000) {
+          const val = (abs / 1000000).toFixed(abs % 1000000 === 0 ? 0 : 1).replace('.', ',');
+          return `${sign}Rp ${val}jt`;
+        }
+        if (abs >= 10000) {
+          const val = Math.round(abs / 1000);
+          return `${sign}Rp ${val}rb`;
+        }
+      }
+      return `${sign}Rp ${abs.toLocaleString('id-ID')}`;
+    }
+
+    /******************************************************************
+     * 4. STATE INITIALIZATION, PERSISTENCE & CLOUD SYNC
+     ******************************************************************/
+    function createDefaultState() {
+      const today = getTodayDateKey();
+      return {
+        petName: 'Mochi',
+        selectedPet: 'mochi',
+        selectedScene: 'library',
+        activeCartridgeId: 'study',
+        customCartridges: [],
+        coins: 25,
+        streak: 1,
+        lastActiveDate: today,
+        mood: 3,
+        energy: 3,
+        hasGlasses: false,
+        wearGlasses: false,
+        hasHeadphones: false,
+        wearHeadphones: false,
+        dynamicIslandOn: true,
+        soundEnabled: true,
+        lofiMusicOn: false,
+        activeSession: {
+          cartridgeId: 'study',
+          isRunning: false,
+          startedAt: null,
+          accumulatedSec: 0,
+          title: '',
+          place: '',
+          expense: 0
+        },
+        activityLogs: [],
+        todos: [
+          { id: 'todo_welcome_1', text: 'Coba ganti Cartridge di bagian atas konsol', done: false, rewarded: false },
+          { id: 'todo_welcome_2', text: 'Catat pengeluaran / aktivitas pertama hari ini', done: false, rewarded: false }
+        ],
+        transactions: [],
+        updatedAt: Date.now()
+      };
+    }
+
+    function loadState() {
+      const def = createDefaultState();
+      try {
+        const raw = localStorage.getItem(STORAGE_KEY);
+        if (!raw) return def;
+        const parsed = JSON.parse(raw);
+        const merged = { ...def, ...parsed };
+        if (!Array.isArray(merged.customCartridges)) merged.customCartridges = [];
+        if (!Array.isArray(merged.activityLogs)) merged.activityLogs = [];
+        if (!Array.isArray(merged.todos)) merged.todos = [];
+        if (!Array.isArray(merged.transactions)) merged.transactions = [];
+        if (!merged.activeSession || typeof merged.activeSession.isRunning !== 'boolean') {
+          merged.activeSession = {
+            cartridgeId: merged.activeCartridgeId || 'study',
+            isRunning: false,
+            startedAt: null,
+            accumulatedSec: 0,
+            title: merged.activeSession?.title || '',
+            place: merged.activeSession?.place || '',
+            expense: merged.activeSession?.expense || 0
+          };
+        }
+        return merged;
+      } catch (e) {
+        return def;
+      }
+    }
+
+    let state = loadState();
+    let activeModal = null;
+    let cartridgeTab = 'select';
+    let lifeTab = 'log';
+    let moneyTab = 'summary';
+    let editingActive = false;
+    let confirmResetOpen = false;
+    let activeMonthKey = getCurrentMonthKey();
+    let isSwappingCartridge = false;
+
+    const petAction = { type: null, until: 0, emote: '', emoteUntil: 0 };
+    const floatingParticles = [];
+
+    function updateStreakIfNeeded() {
+      const today = getTodayDateKey();
+      if (state.lastActiveDate === today) return;
+      const last = new Date(`${state.lastActiveDate}T00:00:00`);
+      const now = new Date(`${today}T00:00:00`);
+      const diffDays = Math.round((now - last) / 86400000);
+      if (diffDays === 1) state.streak = (state.streak || 0) + 1;
+      else if (diffDays > 1) state.streak = 1;
+      state.lastActiveDate = today;
+    }
+
+    const CloudSync = {
+      db: null,
+      auth: null,
+      user: null,
+      docRef: null,
+      status: 'local',
+      unsubscribe: null,
+      pushTimer: null,
+      async init() {
+        const iconEl = document.getElementById('hudCloudIcon');
+        try {
+          const cfg = typeof window.__firebase_config !== 'undefined'
+            ? (typeof window.__firebase_config === 'string' ? JSON.parse(window.__firebase_config) : window.__firebase_config)
+            : null;
+          if (!cfg || !cfg.apiKey) {
+            this.status = 'local';
+            if (iconEl) iconEl.textContent = '☁️';
+            return;
+          }
+          this.status = 'connecting';
+          const app = initializeApp(cfg);
+          this.auth = getAuth(app);
+          this.db = getFirestore(app);
+          if (typeof window.__initial_auth_token !== 'undefined' && window.__initial_auth_token) {
+            await signInWithCustomToken(this.auth, window.__initial_auth_token);
+          } else {
+            await signInAnonymously(this.auth);
+          }
+          this.user = this.auth.currentUser;
+          if (!this.user) {
+            this.status = 'local';
+            return;
+          }
+          const appId = typeof window.__app_id !== 'undefined' ? window.__app_id : 'cozyboy-app';
+          this.docRef = doc(this.db, 'artifacts', appId, 'users', this.user.uid, 'cozyboy', 'state');
+          this.unsubscribe = onSnapshot(this.docRef, (snap) => {
+            this.status = 'synced';
+            if (iconEl) iconEl.textContent = '☁️';
+            if (snap.exists()) {
+              const remote = snap.data();
+              if (remote && (remote.updatedAt || 0) > (state.updatedAt || 0)) {
+                state = { ...createDefaultState(), ...remote };
+                try { localStorage.setItem(STORAGE_KEY, JSON.stringify(state)); } catch (e) {}
+                updateAllUI();
+                if (activeModal) renderModalContent();
+              }
+            } else {
+              this.push();
+            }
+          }, () => {
+            this.status = 'local';
+          });
+        } catch (e) {
+          this.status = 'local';
+        }
+      },
+      push() {
+        if (!this.docRef) return;
+        clearTimeout(this.pushTimer);
+        this.pushTimer = setTimeout(async () => {
+          try {
+            await setDoc(this.docRef, state, { merge: true });
+            this.status = 'synced';
+          } catch (e) {}
+        }, 450);
+      }
+    };
+
+    function saveState() {
+      updateStreakIfNeeded();
+      state.updatedAt = Date.now();
+      try {
+        localStorage.setItem(STORAGE_KEY, JSON.stringify(state));
+      } catch (e) {}
+      CloudSync.push();
+    }
+
+    /******************************************************************
+     * 5. CARTRIDGE MANAGEMENT & SWAP ANIMATION ENGINE
+     ******************************************************************/
+    function getShellTheme(shellId) {
+      return SHELL_PRESETS.find(s => s.id === shellId) || SHELL_PRESETS[0];
+    }
+
+    function getAllCartridges() {
+      return [...DEFAULT_CARTRIDGES, ...(state.customCartridges || [])];
+    }
+
+    function getCartridgeById(id) {
+      return getAllCartridges().find(c => c.id === id) || DEFAULT_CARTRIDGES[0];
+    }
+
+    function getActiveCartridge() {
+      return getCartridgeById(state.activeCartridgeId);
+    }
+
+    function getActiveElapsedSeconds() {
+      const sess = state.activeSession;
+      if (!sess) return 0;
+      const base = Math.max(0, Number(sess.accumulatedSec) || 0);
+      if (sess.isRunning && sess.startedAt) {
+        return base + Math.max(0, Math.floor((Date.now() - sess.startedAt) / 1000));
+      }
+      return base;
+    }
+
+    function toggleSessionTimer(event) {
+      if (event) event.stopPropagation();
+      const cart = getActiveCartridge();
+      if (!state.activeSession) {
+        state.activeSession = {
+          cartridgeId: cart.id,
+          isRunning: false,
+          startedAt: null,
+          accumulatedSec: 0,
+          title: '',
+          place: '',
+          expense: 0
+        };
+      }
+      if (state.activeSession.isRunning) {
+        state.activeSession.accumulatedSec = getActiveElapsedSeconds();
+        state.activeSession.isRunning = false;
+        state.activeSession.startedAt = null;
+        SoundFX.toggle(false);
+        showToast(`Timer ${cart.name} dihentikan ⏸`);
+      } else {
+        state.activeSession.isRunning = true;
+        state.activeSession.startedAt = Date.now();
+        SoundFX.toggle(true);
+        triggerPetAction('happy', `${cart.icon}`, 1800);
+        showToast(`Timer ${cart.name} berjalan ▶`);
+      }
+      saveState();
+      updateAllUI();
+      if (activeModal === 'life') renderModalContent();
+    }
+
+    function stopAndSaveSession(event) {
+      if (event) event.stopPropagation();
+      const cart = getActiveCartridge();
+      const earned = commitActiveSessionToHistory(true);
+      state.activeSession = {
+        cartridgeId: cart.id,
+        isRunning: false,
+        startedAt: null,
+        accumulatedSec: 0,
+        title: '',
+        place: '',
+        expense: 0
+      };
+      editingActive = false;
+      saveState();
+      updateAllUI();
+      if (activeModal === 'life') renderModalContent();
+      if (earned > 0) {
+        SoundFX.coin();
+        triggerPetAction('happy', `+${earned}🪙`, 2200);
+        spawnParticles('sparkle', 5);
+        showToast(`Sesi ${cart.name} disimpan ke riwayat! (+${earned}🪙)`);
+      } else {
+        SoundFX.click();
+        showToast('Timer di-reset ke 00:00.');
+      }
+    }
+
+    function renderCartridgeCardHTML(cart, opts = {}) {
+      const shell = getShellTheme(cart.shell);
+      const isLarge = !!opts.large;
+      const isActive = !!opts.active;
+      const clickable = !!opts.clickable;
+      const deletable = !!opts.deletable;
+      const styleVars = `--c-main:${shell.main}; --c-border:${shell.border}; --c-art-bg:${shell.artBg};`;
+      const clickAttr = clickable ? `onclick="swapCartridge('${escapeHtml(cart.id)}')"` : '';
+      const activeRing = isActive ? 'ring-2 ring-[#2B3321] scale-[1.01]' : '';
+
+      return `
+        <div ${clickAttr} class="gb-cart ${isLarge ? 'gb-cart-lg' : ''} ${clickable ? 'cursor-pointer hover:-translate-y-0.5 active:translate-y-0.5' : ''} ${activeRing}" style="${styleVars}">
+          ${deletable ? `<button onclick="deleteCustomCartridge(event, '${escapeHtml(cart.id)}')" title="Hapus cartridge kustom" class="absolute top-1 left-1 z-10 w-4 h-4 rounded bg-[#231F20]/80 text-white font-pixel-ui text-[8px] flex items-center justify-center">✕</button>` : ''}
+          <div class="gb-cart-top">
+            <div class="gb-cart-ribs"></div>
+            <div class="gb-cart-pill">COZY BOY</div>
+            <div class="gb-cart-ribs"></div>
+          </div>
+          <div class="gb-cart-sticker">
+            <div class="gb-cart-side-txt">${escapeHtml(cart.code || 'DMG-CZY-ID')}</div>
+            <div class="gb-cart-art">
+              <div class="${isLarge ? 'text-4xl mb-1' : 'text-2xl'} leading-none">${escapeHtml(cart.icon)}</div>
+              <div class="font-pixel-ui ${isLarge ? 'text-[10px]' : 'text-[8.5px]'} font-bold text-[#24211D] text-center leading-tight px-1 truncate max-w-full">
+                ${escapeHtml(cart.name)}
+              </div>
+              ${isActive ? `<span class="mt-0.5 px-1.5 py-0.2 rounded bg-[#231F20] text-[#C5E084] font-pixel-ui text-[7px] font-bold">TERPASANG</span>` : ''}
+            </div>
+          </div>
+          <div class="gb-cart-arrow"></div>
+        </div>
+      `;
+    }
+    function commitActiveSessionToHistory(forceSave = false) {
+      const sess = state.activeSession;
+      if (!sess) return 0;
+      const elapsedSec = getActiveElapsedSeconds();
+      const durationMin = Math.round(elapsedSec / 60);
+      const hasDetails = Boolean((sess.title && sess.title.trim()) || (sess.place && sess.place.trim()) || (sess.expense > 0));
+      if (!forceSave && elapsedSec < 15 && !hasDetails) return 0;
+      if (forceSave && elapsedSec <= 0 && !hasDetails) return 0;
+
+      const prevCart = getCartridgeById(sess.cartridgeId || state.activeCartridgeId);
+      const logId = Date.now();
+      const now = new Date();
+      const dateKey = getTodayDateKey(now);
+      const expense = Math.max(0, Number(sess.expense) || 0);
+
+      state.activityLogs.unshift({
+        id: logId,
+        cartridgeId: prevCart.id,
+        title: (sess.title && sess.title.trim()) || `Sesi ${prevCart.name}`,
+        place: (sess.place && sess.place.trim()) || '',
+        durationMin: Math.max(1, durationMin),
+        expense,
+        dateKey,
+        timeStr: formatTimeStr(now),
+        createdAt: logId
+      });
+
+      if (expense > 0) {
+        state.transactions.unshift({
+          id: logId + 1,
+          type: 'expense',
+          amount: expense,
+          categoryId: prevCart.id,
+          title: (sess.title && sess.title.trim()) || `Biaya ${prevCart.name}`,
+          dateKey,
+          monthKey: dateKey.slice(0, 7),
+          linkedLogId: logId,
+          createdAt: logId
+        });
+      }
+
+      const bonusCoins = durationMin >= 10 ? 5 : 2;
+      state.coins += bonusCoins;
+      return bonusCoins;
+    }
+
+    function swapCartridge(newCartId) {
+      if (isSwappingCartridge) return;
+      const newCart = getCartridgeById(newCartId);
+      const oldCart = getActiveCartridge();
+      if (newCart.id === oldCart.id) {
+        closeModal();
+        showToast(`Cartridge ${newCart.name} sudah terpasang!`);
+        return;
+      }
+
+      isSwappingCartridge = true;
+      const earned = commitActiveSessionToHistory();
+      closeModal();
+
+      const overlay = document.getElementById('swapOverlay');
+      const statusText = document.getElementById('swapStatusText');
+      const holder = document.getElementById('swapCartHolder');
+      const bootScreen = document.getElementById('bootScreen');
+      const bootLogoWrap = document.getElementById('bootLogoWrap');
+      const bootIcon = document.getElementById('bootCartIcon');
+      const bootName = document.getElementById('bootCartName');
+      const frame = document.getElementById('consoleFrame');
+
+      overlay.classList.remove('hidden');
+      bootScreen.classList.add('hidden');
+      statusText.textContent = `EJECTING ${oldCart.name.toUpperCase()}...`;
+      holder.className = 'swap-cart-holder anim-eject';
+      holder.innerHTML = renderCartridgeCardHTML(oldCart, { large: true });
+      SoundFX.cartEject();
+
+      setTimeout(() => {
+        statusText.textContent = `INSERTING ${newCart.name.toUpperCase()}...`;
+        holder.className = 'swap-cart-holder anim-insert';
+        holder.innerHTML = renderCartridgeCardHTML(newCart, { large: true });
+        SoundFX.cartInsert();
+      }, 460);
+
+      setTimeout(() => {
+        frame.classList.add('cart-thud');
+        setTimeout(() => frame.classList.remove('cart-thud'), 300);
+
+        state.activeCartridgeId = newCart.id;
+        if (newCart.defaultScene) state.selectedScene = newCart.defaultScene;
+        state.activeSession = {
+          cartridgeId: newCart.id,
+          isRunning: false,
+          startedAt: null,
+          accumulatedSec: 0,
+          title: '',
+          place: '',
+          expense: 0
+        };
+        saveState();
+        updateAllUI();
+
+        bootIcon.textContent = newCart.icon;
+        bootName.textContent = `MODE: ${newCart.name.toUpperCase()}`;
+        bootScreen.classList.remove('hidden');
+        bootLogoWrap.classList.remove('boot-logo-drop');
+        void bootLogoWrap.offsetWidth;
+        bootLogoWrap.classList.add('boot-logo-drop');
+        SoundFX.gameboyBoot();
+      }, 960);
+
+      setTimeout(() => {
+        overlay.classList.add('hidden');
+        bootScreen.classList.add('hidden');
+        isSwappingCartridge = false;
+        triggerPetAction('happy', `${newCart.icon}`, 2400);
+        spawnParticles('sparkle', 5);
+        showToast(earned > 0
+          ? `Mode ${newCart.name} aktif! Sesi sebelumnya tersimpan (+${earned}🪙)`
+          : `Cartridge ${newCart.name} siap digunakan!`
+        );
+      }, 1780);
+    }
+
+    function createCustomCartridge(event) {
+      event.preventDefault();
+      const icon = (document.getElementById('newCartIcon')?.value || '⭐').trim() || '⭐';
+      const name = (document.getElementById('newCartName')?.value || '').trim();
+      const shell = document.getElementById('newCartShell')?.value || 'purple';
+      const defaultScene = document.getElementById('newCartScene')?.value || 'park';
+      if (!name) return;
+
+      const id = 'custom_' + Date.now();
+      const newCart = {
+        id,
+        name: name.slice(0, 14),
+        code: 'DMG-CSTM-ID',
+        icon,
+        shell,
+        propType: 'hobby',
+        defaultScene,
+        placeholder: `Catat kegiatan ${name}...`,
+        desc: 'Cartridge kustom buatanmu',
+        custom: true
+      };
+      state.customCartridges.push(newCart);
+      saveState();
+      SoundFX.coin();
+      swapCartridge(id);
+    }
+
+    function deleteCustomCartridge(event, id) {
+      event.stopPropagation();
+      SoundFX.sad();
+      state.customCartridges = (state.customCartridges || []).filter(c => c.id !== id);
+      if (state.activeCartridgeId === id) {
+        state.activeCartridgeId = 'study';
+        state.activeSession.cartridgeId = 'study';
+      }
+      saveState();
+      updateAllUI();
+      renderModalContent();
+      showToast('Cartridge kustom dihapus.');
+    }
+
+    /******************************************************************
+     * 6. ACTIVITY LOG, TO-DO LIST & MONTHLY MONEY TRACKER HANDLERS
+     ******************************************************************/
+    function saveActivityLog(event) {
+      event.preventDefault();
+      const cartId = document.getElementById('logCartSelect')?.value || state.activeCartridgeId;
+      const title = (document.getElementById('logTitleInput')?.value || '').trim();
+      const place = (document.getElementById('logPlaceInput')?.value || '').trim();
+      const durationMin = Math.max(0, Number(document.getElementById('logDurInput')?.value) || 0);
+      const expense = Math.max(0, Number(document.getElementById('logExpenseInput')?.value) || 0);
+      if (!title) return;
+
+      const now = new Date();
+      const logId = Date.now();
+      const dateKey = getTodayDateKey(now);
+
+      state.activityLogs.unshift({
+        id: logId,
+        cartridgeId: cartId,
+        title,
+        place,
+        durationMin,
+        expense,
+        dateKey,
+        timeStr: formatTimeStr(now),
+        createdAt: logId
+      });
+
+      if (expense > 0) {
+        state.transactions.unshift({
+          id: logId + 1,
+          type: 'expense',
+          amount: expense,
+          categoryId: cartId,
+          title,
+          dateKey,
+          monthKey: dateKey.slice(0, 7),
+          linkedLogId: logId,
+          createdAt: logId
+        });
+      }
+
+      state.coins += 4;
+      state.mood = Math.min(3, state.mood + 1);
+      saveState();
+      updateAllUI();
+      closeModal();
+      SoundFX.coin();
+      triggerPetAction('happy', '+4🪙', 2400);
+      spawnParticles('sparkle', 6);
+      showToast(expense > 0
+        ? `Log & pengeluaran ${formatRp(expense, true)} tercatat! (+4🪙)`
+        : 'Aktivitas harian berhasil dicatat! (+4🪙)'
+      );
+    }
+
+    function deleteActivityLog(id) {
+      SoundFX.click();
+      state.activityLogs = state.activityLogs.filter(l => l.id !== id);
+      state.transactions = state.transactions.filter(t => t.linkedLogId !== id);
+      saveState();
+      updateAllUI();
+      renderModalContent();
+      showToast('Catatan aktivitas dihapus.');
+    }
+
+    function saveActiveSessionEdit(event) {
+      event.preventDefault();
+      const title = (document.getElementById('editActiveTitle')?.value || '').trim();
+      const place = (document.getElementById('editActivePlace')?.value || '').trim();
+      const expense = Math.max(0, Number(document.getElementById('editActiveExpense')?.value) || 0);
+      state.activeSession = {
+        ...(state.activeSession || { cartridgeId: state.activeCartridgeId, isRunning: false, startedAt: null, accumulatedSec: 0 }),
+        title,
+        place,
+        expense
+      };
+      editingActive = false;
+      saveState();
+      updateAllUI();
+      renderModalContent();
+      SoundFX.click();
+      showToast('Detail sesi berjalan diperbarui!');
+    }
+
+    function addTodoItem(event) {
+      event.preventDefault();
+      const input = document.getElementById('newTodoInput');
+      const text = (input?.value || '').trim();
+      if (!text) return;
+      state.todos.unshift({
+        id: 'todo_' + Date.now(),
+        text,
+        done: false,
+        rewarded: false
+      });
+      if (input) input.value = '';
+      saveState();
+      updateAllUI();
+      renderModalContent();
+      SoundFX.click();
+    }
+
+    function toggleTodoItem(id) {
+      const item = state.todos.find(t => t.id === id);
+      if (!item) return;
+      item.done = !item.done;
+      if (item.done && !item.rewarded) {
+        item.rewarded = true;
+        state.coins += 3;
+        SoundFX.coin();
+        triggerPetAction('happy', '+3🪙', 2200);
+        spawnParticles('sparkle', 5);
+        showToast('To-Do selesai! Dapat +3🪙');
+      } else {
+        SoundFX.click();
+      }
+      saveState();
+      updateAllUI();
+      renderModalContent();
+    }
+
+    function deleteTodoItem(id) {
+      SoundFX.click();
+      state.todos = state.todos.filter(t => t.id !== id);
+      saveState();
+      updateAllUI();
+      renderModalContent();
+    }
+
+    function getMonthlySummary(monthKey) {
+      const txs = (state.transactions || []).filter(t => (t.monthKey || (t.dateKey || '').slice(0, 7)) === monthKey);
+      let income = 0;
+      let expense = 0;
+      const byCategory = {};
+      txs.forEach(tx => {
+        const amt = Number(tx.amount) || 0;
+        if (tx.type === 'income') {
+          income += amt;
+        } else {
+          expense += amt;
+          const cat = tx.categoryId || 'other';
+          byCategory[cat] = (byCategory[cat] || 0) + amt;
+        }
+      });
+      return { income, expense, balance: income - expense, byCategory, txs };
+    }
+
+    function saveTransaction(event) {
+      event.preventDefault();
+      const type = document.getElementById('txTypeSelect')?.value || 'expense';
+      const amount = Math.max(0, Number(document.getElementById('txAmountInput')?.value) || 0);
+      const categoryId = type === 'income' ? 'income' : (document.getElementById('txCatSelect')?.value || 'other');
+      const title = (document.getElementById('txTitleInput')?.value || '').trim();
+      if (!title || amount <= 0) return;
+
+      const todayKey = getTodayDateKey();
+      const dateKey = todayKey.startsWith(activeMonthKey) ? todayKey : `${activeMonthKey}-01`;
+      state.transactions.unshift({
+        id: Date.now(),
+        type,
+        amount,
+        categoryId,
+        title,
+        dateKey,
+        monthKey: activeMonthKey,
+        linkedLogId: null,
+        createdAt: Date.now()
+      });
+
+      state.coins += 3;
+      moneyTab = 'summary';
+      saveState();
+      updateAllUI();
+      renderModalContent();
+      SoundFX.coin();
+      triggerPetAction('happy', '+3🪙', 2000);
+      spawnParticles('sparkle', 4);
+      showToast(`${type === 'income' ? 'Pemasukan' : 'Pengeluaran'} ${formatRp(amount, true)} dicatat! (+3🪙)`);
+    }
+
+    function deleteTransaction(id) {
+      SoundFX.click();
+      state.transactions = state.transactions.filter(t => t.id !== id);
+      saveState();
+      updateAllUI();
+      renderModalContent();
+      showToast('Transaksi dihapus.');
+    }
+
+    /******************************************************************
+     * 7. PET INTERACTIONS & FLOATING PARTICLE EFFECTS
+     ******************************************************************/
+    function triggerPetAction(type, emote = '', durationMs = 2400) {
+      const now = performance.now();
+      petAction.type = type;
+      petAction.until = now + durationMs;
+      if (emote) {
+        petAction.emote = emote;
+        petAction.emoteUntil = now + durationMs;
+      }
+    }
+
+    function spawnParticles(kind = 'heart', count = 5) {
+      const layout = getSceneLayout();
+      for (let i = 0; i < count; i++) {
+        floatingParticles.push({
+          kind,
+          x: layout.catX + (Math.random() - 0.5) * 20,
+          y: layout.catY - 16 - Math.random() * 8,
+          vx: (Math.random() - 0.5) * 0.35,
+          vy: -0.32 - Math.random() * 0.25,
+          life: 1,
+          decay: 0.015 + Math.random() * 0.01
+        });
+      }
+    }
+
+    function treatPet(kind) {
+      if (kind === 'pet') {
+        state.mood = Math.min(3, state.mood + 1);
+        SoundFX.heart();
+        triggerPetAction('petted', '♥', 2400);
+        spawnParticles('heart', 6);
+        showToast(`${state.petName} mendengkur senang! Mood +1`);
+      } else {
+        state.energy = Math.min(3, state.energy + 1);
+        SoundFX.coin();
+        triggerPetAction('happy', '\\ OK /', 2400);
+        spawnParticles('sparkle', 6);
+        showToast(`${state.petName} makin semangat! Energy +1`);
+      }
+      saveState();
+      updateAllUI();
+      if (activeModal === 'pets') closeModal();
+    }
+
+    /******************************************************************
+     * 8. PIXEL CANVAS ENGINE & SHARED DRAWING PRIMITIVES
+     ******************************************************************/
+    const canvas = document.getElementById('worldCanvas');
+    const ctx = canvas.getContext('2d');
+    let CW = 210;
+    let CH = 135;
+
+    function syncCanvasSize() {
+      const vp = document.getElementById('topViewport');
+      if (!vp || !canvas) return;
+      const rect = vp.getBoundingClientRect();
+      if (rect.width <= 0 || rect.height <= 0) return;
+      CW = 210;
+      CH = Math.max(118, Math.min(188, Math.round(CW * (rect.height / rect.width))));
+      canvas.width = CW;
+      canvas.height = CH;
+      ctx.imageSmoothingEnabled = false;
+    }
+
+    window.addEventListener('resize', syncCanvasSize);
+
+    canvas.addEventListener('click', (e) => {
+      const rect = canvas.getBoundingClientRect();
+      const clickX = ((e.clientX - rect.left) / rect.width) * CW;
+      const clickY = ((e.clientY - rect.top) / rect.height) * CH;
+      const layout = getSceneLayout();
+      const dist = Math.hypot(clickX - layout.catX, clickY - (layout.catY - 10));
+      if (dist <= 26) {
+        treatPet('pet');
+      } else {
+        SoundFX.click();
+        spawnParticles('sparkle', 3);
+      }
+    });
+
+    function px(x, y, w, h, color) {
+      ctx.fillStyle = color;
+      ctx.fillRect(Math.round(x), Math.round(y), Math.round(w), Math.round(h));
+    }
+
+    function drawDitherBand(yStart, height, topColor, bottomColor, xStart = 0, width = CW) {
+      const y0 = Math.round(yStart);
+      const h = Math.max(1, Math.round(height));
+      const x0 = Math.round(xStart);
+      const w = Math.max(1, Math.round(width));
+      px(x0, y0, w, h, topColor);
+      const mid = y0 + Math.floor(h * 0.52);
+      px(x0, mid, w, y0 + h - mid, bottomColor);
+      // Crisp 2px retro dither transition row
+      for (let x = x0; x < x0 + w; x += 2) {
+        px(x, mid - 2, 1, 1, bottomColor);
+        px(x + 1, mid - 1, 1, 1, bottomColor);
+        px(x, mid, 1, 1, topColor);
+      }
+    }
+
+    function drawPuffyCloud(x, y, w, h, topCol = '#FFFFFF', midCol = '#E8F4FC', botCol = '#C5DFF2') {
+      const cx = Math.round(x);
+      const cy = Math.round(y);
+      const cw = Math.round(w);
+      const ch = Math.max(6, Math.round(h));
+      px(cx + 3, cy + Math.floor(ch * 0.4), cw - 6, Math.ceil(ch * 0.6), botCol);
+      px(cx + 1, cy + Math.floor(ch * 0.35), cw - 2, Math.floor(ch * 0.45), midCol);
+      px(cx + Math.floor(cw * 0.2), cy + 1, Math.floor(cw * 0.42), Math.floor(ch * 0.55), topCol);
+      px(cx + Math.floor(cw * 0.48), cy + 2, Math.floor(cw * 0.34), Math.floor(ch * 0.5), topCol);
+      px(cx + 4, cy + 3, cw - 8, Math.max(2, Math.floor(ch * 0.35)), topCol);
+    }
+
+    function drawLushTree(cx, baseY, scale = 1) {
+      const x = Math.round(cx);
+      const y = Math.round(baseY);
+      const s = scale;
+      const trunkW = Math.max(4, Math.round(6 * s));
+      const trunkH = Math.max(10, Math.round(16 * s));
+      px(x - Math.floor(trunkW / 2), y - trunkH, trunkW, trunkH, '#6E4730');
+      px(x - Math.floor(trunkW / 2), y - trunkH, Math.max(1, Math.floor(trunkW / 3)), trunkH, '#8C5E40');
+
+      const r = Math.round(14 * s);
+      const cy = y - trunkH - Math.round(6 * s);
+      px(x - r, cy - Math.round(r * 0.4), r * 2, Math.round(r * 1.15), '#387A45');
+      px(x - Math.round(r * 0.8), cy - Math.round(r * 0.85), Math.round(r * 1.6), Math.round(r * 1.2), '#4F9E58');
+      px(x - Math.round(r * 0.55), cy - r, Math.round(r * 1.1), Math.round(r * 0.8), '#78C76E');
+      px(x - Math.round(r * 0.35), cy - Math.round(r * 0.85), Math.round(r * 0.5), Math.round(r * 0.35), '#A2E386');
+    }
+
+    /******************************************************************
+     * 9. SCENE LAYOUTS & PIXEL ART ENVIRONMENTS
+     ******************************************************************/
+    function getSceneLayout() {
+      const sc = state.selectedScene || 'library';
+      const midX = Math.round(CW / 2);
+      const floorY = Math.round(CH * 0.68);
+
+      if (sc === 'library' || sc === 'seaside_study' || sc === 'dorm' || sc === 'kitchen') {
+        const styleMap = {
+          library: 'library',
+          seaside_study: 'seaside',
+          dorm: 'dorm',
+          kitchen: 'kitchen'
+        };
+        const deskW = Math.min(138, Math.round(CW * 0.72));
+        const deskX = Math.round((CW - deskW) / 2);
+        const deskY = floorY + 2;
+        return {
+          mode: 'desk',
+          style: styleMap[sc],
+          floorY,
+          catX: midX,
+          catY: deskY + 6,
+          deskX,
+          deskW,
+          deskY,
+          propLeftX: deskX + 26,
+          propRightX: deskX + deskW - 24,
+          itemX: midX + 24,
+          surfaceY: deskY + 5
+        };
+      }
+
+      if (sc === 'cafe') {
+        const tableW = Math.min(86, Math.round(CW * 0.45));
+        const tableY = floorY + 3;
+        return {
+          mode: 'bistro',
+          style: 'cafe',
+          floorY,
+          catX: midX,
+          catY: tableY + 6,
+          tableX: midX,
+          tableY,
+          tableW,
+          propLeftX: midX - 24,
+          propRightX: midX + 22,
+          itemX: midX - 19,
+          surfaceY: tableY + 5
+        };
+      }
+
+      if (sc === 'park') {
+        const benchX = Math.max(16, Math.round(CW * 0.14));
+        const benchW = CW - benchX * 2;
+        const seatY = floorY + 6;
+        return {
+          mode: 'bench',
+          style: 'park',
+          floorY,
+          catX: midX,
+          catY: seatY + 1,
+          benchX,
+          benchW,
+          seatY,
+          propLeftX: midX - 38,
+          propRightX: midX + 36,
+          itemX: midX + 20,
+          surfaceY: seatY + 4
+        };
+      }
+
+      const seatY = floorY + 2;
+      return {
+        mode: 'bench', style: 'transit', floorY,
+        catX: midX, catY: seatY + 1,
+        benchX: 6, benchW: CW - 12, seatY,
+        propLeftX: midX - 42, propRightX: midX + 40, itemX: midX + 22, surfaceY: seatY + 4
+      };
+    }
+
+    // BELAJAR 1 (Improv Vibe: Warm Cozy Golden-Hour Academic Library)
+    function drawLibraryScene(t, layout) {
+      const floorY = layout.floorY;
+      // Warm parchment-cedar plaster wall & dark honey wood wainscoting
+      px(0, 0, CW, floorY, '#593C32');
+      px(0, 0, CW, 8, '#3F2822');
+      px(0, floorY - 12, CW, 12, '#4A3027');
+      px(0, floorY - 13, CW, 2, '#7D5442');
+
+      // Warm hardwood library floor + cozy woven study rug
+      px(0, floorY, CW, CH - floorY, '#6B4634');
+      for (let y = floorY + 4; y < CH; y += 5) px(0, y, CW, 1, '#573728');
+      px(Math.round(CW * 0.16), floorY + 3, Math.round(CW * 0.68), Math.max(10, CH - floorY - 6), '#8F3D46');
+      px(Math.round(CW * 0.19), floorY + 5, Math.round(CW * 0.62), Math.max(6, CH - floorY - 10), '#B85B56');
+
+      // Centered grand arched sunset window
+      const winW = Math.min(76, Math.round(CW * 0.40));
+      const winX = Math.round((CW - winW) / 2);
+      const winY = 12;
+      const winH = Math.max(46, floorY - winY - 8);
+
+      // Symmetrical cozy walnut bookshelves on left & right
+      const bookCols = ['#B84A4A', '#4E7D63', '#D49A45', '#4D6996', '#8C5278', '#C96F44', '#5A858C'];
+      function drawWarmShelf(sx, sw) {
+        if (sw < 16) return;
+        px(sx, 8, sw, floorY - 8, '#3D251E');
+        px(sx + 2, 10, sw - 4, floorY - 12, '#2B1915');
+        px(sx, 8, sw, 2, '#6E4636');
+        const rows = Math.max(3, Math.floor((floorY - 16) / 16));
+        for (let r = 0; r < rows; r++) {
+          const ry = 13 + r * 16;
+          if (ry + 12 > floorY) break;
+          px(sx + 2, ry + 11, sw - 4, 2, '#6E4636');
+          px(sx + 2, ry + 11, sw - 4, 1, '#8C5C47');
+          let bx = sx + 4, idx = r * 7 + Math.round(sx);
+          while (bx < sx + sw - 5) {
+            const bw = 3 + (idx % 2);
+            const bh = 8 + (idx % 3);
+            if (idx % 5 === 0) {
+              px(bx, ry + 11 - 6, 3, 6, '#D9A74A');
+              px(bx + 1, ry + 11 - 7, 1, 1, '#FFE89E');
+            } else {
+              px(bx, ry + 11 - bh, bw, bh, bookCols[idx % bookCols.length]);
+              px(bx, ry + 11 - bh + 2, bw, 1, 'rgba(255,245,220,0.35)');
+            }
+            bx += bw + 1;
+            idx++;
+          }
+        }
+      }
+
+      drawWarmShelf(4, Math.max(0, winX - 10));
+      const rightX = winX + winW + 6;
+      drawWarmShelf(rightX, Math.max(0, CW - rightX - 4));
+
+      // Warm wall sconces on pillars beside window
+      [winX - 4, winX + winW + 3].forEach((sx) => {
+        if (sx < 6 || sx > CW - 6) return;
+        px(sx - 1, winY + 14, 3, 4, '#3D251E');
+        px(sx - 1, winY + 11, 3, 3, '#FFE89E');
+        ctx.save(); ctx.globalAlpha = 0.22;
+        px(sx - 5, winY + 7, 11, 11, '#FFD673');
+        ctx.restore();
+      });
+
+      // Arched window frame & clipped golden-hour twilight sky
+      px(winX - 3, winY - 2, winW + 6, winH + 4, '#472B22');
+      px(winX - 2, winY - 1, winW + 4, winH + 2, '#784E3B');
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(winX, winY, winW, winH);
+      ctx.clip();
+      drawDitherBand(winY, Math.round(winH * 0.45), '#7C6E9E', '#F09D78', winX, winW);
+      drawDitherBand(winY + Math.round(winH * 0.45), winH - Math.round(winH * 0.45), '#F2A679', '#FFE59E', winX, winW);
+
+      const cOff = ((t * 1.4) % (winW + 24)) - 12;
+      drawPuffyCloud(winX + cOff, winY + 10, 24, 8, '#FFF5D6', '#FAD0A2', '#DE8D78');
+      const sunX = winX + Math.round(winW * 0.56);
+      const sunY = winY + Math.round(winH * 0.62);
+      px(sunX - 5, sunY - 5, 10, 10, '#FFF7CC');
+      px(sunX - 3, sunY - 3, 6, 6, '#FFFFFF');
+      for (let x = winX; x < winX + winW; x += 5) {
+        const th = 7 + ((x * 5) % 8);
+        px(x, winY + winH - th, 6, th, '#7A4C47');
+        px(x + 1, winY + winH - th, 4, 2, '#D98657');
+      }
+      ctx.restore();
+
+      // Soft arched top corners
+      for (let i = 0; i < 9; i++) {
+        const cut = Math.max(0, Math.round((9 - i) * (9 - i) * 0.16));
+        if (cut > 0) {
+          px(winX - 2, winY - 1 + i, cut + 1, 1, '#593C32');
+          px(winX + winW + 1 - cut, winY - 1 + i, cut + 1, 1, '#593C32');
+        }
+      }
+
+      // Clean warm wood window mullions
+      px(winX + Math.round(winW / 2) - 1, winY + 4, 2, winH - 4, '#5E3B2D');
+      px(winX, winY + Math.round(winH * 0.46), winW, 2, '#5E3B2D');
+      px(winX - 4, winY + winH + 1, winW + 8, 3, '#8C5C47');
+      px(winX - 4, winY + winH + 1, winW + 8, 1, '#C49068');
+
+      // Soft golden sunbeams slanting across the room
+      ctx.save();
+      ctx.globalAlpha = 0.12;
+      for (let i = 0; i < 10; i++) {
+        px(winX + 4 + i * 3, winY + 12 + i * 6, winW - 8, 5, '#FFF0AD');
+      }
+      ctx.restore();
+
+      // Gentle floating golden dust motes
+      for (let i = 0; i < 10; i++) {
+        const mx = winX - 6 + ((i * 19 + Math.floor(t * 3)) % (winW + 18));
+        const my = winY + 10 + ((i * 13 + Math.round(Math.sin(t * 1.4 + i) * 4)) % Math.max(16, floorY - 14));
+        px(mx, my, 1, 1, i % 2 === 0 ? '#FFFBE0' : '#FFD97A');
+      }
+    }
+
+    // BELAJAR 2 (Improv Vibe: Breezy Coastal Ghibli Study Nook)
+    function drawSeasideStudyScene(t, layout) {
+      const floorY = layout.floorY;
+      px(0, 0, CW, floorY, '#EFE9DC');
+      px(0, 0, CW, 7, '#D9CEB8');
+      px(0, floorY - 10, CW, 10, '#D4C3A3');
+      px(0, floorY - 11, CW, 2, '#BFA988');
+      px(0, floorY, CW, CH - floorY, '#C7A984');
+      for (let y = floorY + 4; y < CH; y += 5) px(0, y, CW, 1, '#B3936D');
+
+      const winW = Math.min(104, Math.round(CW * 0.56));
+      const winX = Math.round((CW - winW) / 2);
+      const winY = 12;
+      const winH = Math.max(46, floorY - winY - 10);
+
+      if (winX > 22) {
+        const sx = 6, sw = winX - 12;
+        px(sx, 36, sw, 2, '#9E7856');
+        px(sx + 2, 28, 3, 8, '#4E82A8');
+        px(sx + 6, 29, 3, 7, '#E07A5F');
+        px(sx + 10, 27, 3, 9, '#5E9970');
+        if (sw >= 22) {
+          px(sx + sw - 8, 32, 6, 4, '#C97B59');
+          px(sx + sw - 9, 28, 8, 4, '#5DA865');
+          px(sx + sw - 7, 26, 4, 3, '#8CD47E');
+        }
+      }
+
+      const rx = winX + winW + 8;
+      if (CW - rx > 20) {
+        const pw = Math.min(18, CW - rx - 6);
+        px(rx, 22, pw, 14, '#9E7856');
+        px(rx + 2, 24, pw - 4, 5, '#8CCBF7');
+        px(rx + 2, 29, pw - 4, 5, '#4A91D4');
+        px(rx + 4, 26, 3, 2, '#FFF3A1');
+        px(rx + 4, 44, 10, 3, '#E8C97D');
+        px(rx + 6, 41, 6, 3, '#F5DC93');
+        px(rx + 6, 43, 6, 1, '#4E82A8');
+      }
+
+      px(winX - 3, winY - 2, winW + 6, winH + 4, '#B5A894');
+      px(winX - 2, winY - 1, winW + 4, winH + 2, '#FFFFFF');
+
+      const horY = winY + Math.round(winH * 0.52);
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(winX, winY, winW, winH);
+      ctx.clip();
+      drawDitherBand(winY, horY - winY, '#59A6F2', '#BFE8FF', winX, winW);
+      const c1 = ((t * 2.1) % (winW + 30)) - 15;
+      drawPuffyCloud(winX + c1, winY + 7, 28, 10, '#FFFFFF', '#E6F5FF', '#B8DDF7');
+      drawPuffyCloud(winX + ((c1 + 52) % (winW + 24)) - 12, winY + 14, 20, 8, '#FFFFFF', '#E6F5FF', '#B8DDF7');
+
+      for (let x = 0; x < Math.round(winW * 0.42); x++) {
+        const mh = Math.max(2, Math.round(Math.sin((x / (winW * 0.42)) * Math.PI) * 9 + 2));
+        px(winX + x, horY - mh, 1, mh, '#5DA373');
+        px(winX + x, horY - mh, 1, 2, '#82C785');
+      }
+      const lhX = winX + Math.round(winW * 0.22);
+      px(lhX, horY - 16, 3, 8, '#FFFFFF');
+      px(lhX, horY - 13, 3, 2, '#E05A5A');
+      px(lhX - 1, horY - 17, 5, 1, '#E05A5A');
+      px(lhX + 1, horY - 18, 1, 1, '#FFE885');
+
+      const seaH = winY + winH - horY;
+      drawDitherBand(horY, seaH, '#3E8AD6', '#72C2EB', winX, winW);
+      for (let y = horY + 3; y < winY + winH - 2; y += 3) {
+        const shift = Math.round(Math.sin(t * 2.5 + y) * 3);
+        const sx = winX + 8 + ((y * 17 + shift + winW) % Math.max(10, winW - 22));
+        px(sx, y, Math.min(12, winX + winW - sx - 2), 1, y % 6 === 0 ? '#FFFFFF' : '#B8EEFF');
+      }
+
+      const boatX = winX + Math.round(winW * 0.56 + Math.sin(t * 0.45) * 9);
+      const boatY = horY + Math.round(seaH * 0.34);
+      px(boatX, boatY, 8, 2, '#8C5239');
+      px(boatX + 1, boatY + 2, 6, 1, '#5E3422');
+      px(boatX + 3, boatY - 6, 1, 6, '#5E3422');
+      px(boatX + 4, boatY - 5, 3, 4, '#FFFFFF');
+      px(boatX + 1, boatY - 4, 2, 3, '#FFE8B8');
+      ctx.restore();
+
+      px(winX + Math.round(winW / 2) - 1, winY, 2, winH, '#F7F5F0');
+      px(winX, winY + Math.round(winH * 0.48), winW, 2, '#F7F5F0');
+      px(winX - 4, winY + winH + 1, winW + 8, 3, '#FFFFFF');
+      px(winX - 4, winY + winH + 3, winW + 8, 1, '#C4B7A1');
+
+      const flutter = Math.round(Math.sin(t * 2.6) * 1.4);
+      for (let y = winY - 2; y < winY + winH + 8; y++) {
+        const prog = (y - winY) / Math.max(1, winH);
+        const wave = Math.round(Math.sin(prog * 3 + t * 2.4) * 1.2);
+        const wL = Math.max(6, 11 - Math.round(prog * 3) + (prog > 0.6 ? flutter : 0));
+        px(winX - 4, y, wL, 1, '#6BA4D9');
+        px(winX - 2, y, Math.max(2, wL - 4), 1, '#98C7F0');
+        const wR = Math.max(6, 11 - Math.round(prog * 3) - (prog > 0.6 ? wave : 0));
+        px(winX + winW + 4 - wR, y, wR, 1, '#6BA4D9');
+        px(winX + winW + 4 - wR + 2, y, Math.max(2, wR - 4), 1, '#98C7F0');
+      }
+      px(winX - 8, winY - 4, winW + 16, 2, '#8C6747');
+    }
+
+    // KERJA & PROYEK (Improv Vibe: Calm Midnight Lo-Fi Rainy Coding Studio)
+    function drawDormScene(t, layout) {
+      const floorY = layout.floorY;
+      px(0, 0, CW, floorY, '#2A2D4A');
+      px(0, 0, CW, 8, '#1F2138');
+      px(0, floorY - 8, CW, 8, '#232540');
+      px(0, floorY, CW, CH - floorY, '#1D1E33');
+      px(Math.round(CW * 0.14), floorY + 3, Math.round(CW * 0.72), Math.max(8, CH - floorY - 5), '#2D3A54');
+      px(Math.round(CW * 0.16), floorY + 5, Math.round(CW * 0.68), Math.max(5, CH - floorY - 9), '#3A4D6B');
+
+      const winW = Math.min(92, Math.round(CW * 0.48));
+      const winX = Math.round(CW * 0.36);
+      const winY = 14;
+      const winH = Math.max(44, floorY - winY - 10);
+
+      const leftSpace = winX - 10;
+      if (leftSpace >= 30) {
+        px(8, 30, leftSpace - 4, 2, '#6E5048');
+        px(11, 25, 6, 5, '#B8725A');
+        px(10, 22, 8, 4, '#478C68');
+        px(10, 26, 2, 7, '#5EB383');
+        px(16, 26, 2, 5, '#478C68');
+        px(21, 22, 3, 8, '#5E8AC7');
+        px(25, 23, 3, 7, '#D97B66');
+        px(29, 21, 3, 9, '#6DB89A');
+        if (leftSpace >= 46) {
+          px(36, 24, 5, 6, '#F2C96B');
+          px(37, 22, 3, 2, '#FFE89E');
+        }
+
+        const pbW = Math.min(34, leftSpace - 8);
+        px(10, 38, pbW, 20, '#3D4269');
+        px(11, 39, pbW - 2, 18, '#4C5280');
+        px(13, 41, 6, 6, '#FFE38A');
+        px(21, 42, 6, 5, '#FF9EB5');
+        px(15, 49, 7, 5, '#8CE8D8');
+        if (pbW >= 28) px(26, 48, 6, 6, '#C8B0FA');
+      }
+
+      const fairyY = 10;
+      for (let x = 6; x < CW - 6; x += 4) {
+        const sag = Math.round(Math.sin((x / CW) * Math.PI * 2) * 2 + 2);
+        px(x, fairyY + sag, 4, 1, '#4C5278');
+        if (x % 12 === 2) {
+          const glow = (Math.floor(t * 2 + x) % 3 !== 0);
+          px(x + 1, fairyY + sag + 1, 2, 2, glow ? '#FFE999' : '#B89B5E');
+          if (glow) {
+            ctx.save(); ctx.globalAlpha = 0.18;
+            px(x - 1, fairyY + sag - 1, 6, 6, '#FFE58A');
+            ctx.restore();
+          }
+        }
+      }
+
+      px(winX - 2, winY - 2, winW + 4, winH + 4, '#1B1D33');
+      px(winX - 1, winY - 1, winW + 2, winH + 2, '#3D436B');
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(winX, winY, winW, winH);
+      ctx.clip();
+      drawDitherBand(winY, Math.round(winH * 0.58), '#1D274D', '#35487A', winX, winW);
+      drawDitherBand(winY + Math.round(winH * 0.58), winH - Math.round(winH * 0.58), '#35487A', '#566499', winX, winW);
+
+      const moonX = winX + winW - 16;
+      const moonY = winY + 9;
+      px(moonX, moonY, 6, 6, '#FFF5C2');
+      px(moonX + 2, moonY, 4, 4, '#23305C');
+      [[10, 7], [24, 12], [44, 6], [62, 14]].forEach(([sx, sy], i) => {
+        if (sx < winW - 8 && (Math.floor(t * 2 + i) % 3 !== 0)) {
+          px(winX + sx, winY + sy, 1, 1, '#E8F2FF');
+        }
+      });
+
+      const skyline = [
+        [2, 12, 18], [13, 14, 26], [26, 11, 15], [36, 16, 29],
+        [51, 13, 21], [63, 15, 25], [77, 13, 17]
+      ];
+      skyline.forEach(([bx, bw, bh], idx) => {
+        if (bx >= winW - 2) return;
+        const drawW = Math.min(bw, winW - bx);
+        const by = winY + winH - Math.min(bh, winH - 12);
+        px(winX + bx, by, drawW, winY + winH - by, idx % 2 === 0 ? '#1E2547' : '#28315C');
+        for (let wy = by + 3; wy < winY + winH - 3; wy += 4) {
+          for (let wx = winX + bx + 2; wx < winX + bx + drawW - 2; wx += 4) {
+            if ((wx + wy + idx) % 3 === 0) {
+              px(wx, wy, 2, 2, (idx % 3 === 0) ? '#9CF0FF' : '#FFE494');
+            }
+          }
+        }
+      });
+
+      for (let i = 0; i < 16; i++) {
+        const rx = winX + 3 + ((i * 17 + Math.floor(t * 5)) % Math.max(8, winW - 6));
+        const ry = winY + ((i * 19 + Math.floor(t * (54 + (i % 3) * 14))) % Math.max(10, winH - 5));
+        px(rx, ry, 1, Math.min(4, winY + winH - ry), i % 2 === 0 ? '#C7E2FF' : '#7CA6DB');
+      }
+      ctx.restore();
+
+      px(winX + Math.round(winW * 0.5), winY, 2, winH, '#232742');
+      px(winX - 3, winY + winH + 1, winW + 6, 3, '#4A507A');
+
+      const curX = winX + winW + 2;
+      if (CW - curX > 4) {
+        px(curX, winY - 2, CW - curX, floorY - winY + 2, '#1E213D');
+        for (let cx = curX + 2; cx < CW; cx += 5) px(cx, winY - 1, 2, floorY - winY, '#2E335C');
+      }
+    }
+
+    // MAKAN & JAJAN 1 (Improv Vibe: Warm Artisan Coffee & Bakery Cafe)
+    function drawCafeScene(t, layout) {
+      const floorY = layout.floorY;
+      px(0, 0, CW, floorY, '#F2E5CF');
+      px(0, 0, CW, 9, '#4A3329');
+      const brickY = Math.round(floorY * 0.56);
+      px(0, brickY, CW, floorY - brickY, '#A85C46');
+      px(0, brickY - 2, CW, 3, '#6E4632');
+      for (let by = brickY + 3; by < floorY; by += 5) {
+        px(0, by, CW, 1, '#8F4A37');
+        const shift = (by % 10 === 0) ? 5 : 0;
+        for (let bx = shift; bx < CW; bx += 10) px(bx, by, 1, 5, '#8F4A37');
+      }
+
+      px(0, floorY, CW, CH - floorY, '#7A5038');
+      for (let y = floorY; y < CH; y += 6) {
+        for (let x = ((y - floorY) % 12 === 0 ? 0 : 8); x < CW; x += 16) {
+          px(x, y, 8, 6, '#69422C');
+        }
+      }
+
+      const winW = Math.min(54, Math.round(CW * 0.30));
+      const winX = 6;
+      const winY = 14;
+      const winH = Math.max(42, floorY - winY - 8);
+      px(winX - 2, winY - 2, winW + 4, winH + 4, '#593828');
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(winX, winY, winW, winH);
+      ctx.clip();
+      drawDitherBand(winY, winH, '#FFF4C7', '#F7C47C', winX, winW);
+      px(winX + 2, winY + winH - 14, winW - 4, 14, '#79B362');
+      px(winX + 6, winY + winH - 18, winW - 14, 8, '#9CD474');
+      for (let sx = winX; sx < winX + winW; sx += 8) {
+        px(sx, winY, Math.min(4, winX + winW - sx), 6, '#C94E4E');
+        px(sx + 4, winY, Math.min(4, winX + winW - (sx + 4)), 6, '#FFF7EB');
+      }
+      ctx.restore();
+      px(winX + Math.round(winW / 2), winY + 6, 2, winH - 6, '#6E4632');
+      px(winX, winY + Math.round(winH * 0.56), winW, 2, '#6E4632');
+
+      ctx.save();
+      ctx.globalAlpha = 0.14;
+      for (let i = 0; i < 9; i++) {
+        px(winX + 8 + i * 5, winY + 10 + i * 5, 34, 5, '#FFF5C2');
+      }
+      ctx.restore();
+
+      const plX = winX + winW + 10;
+      px(plX + 2, 9, 1, 7, '#593828');
+      px(plX, 16, 6, 5, '#C97B59');
+      px(plX - 2, 14, 10, 4, '#4E9455');
+      px(plX - 2, 18, 2, 7, '#6DB86B');
+      px(plX + 5, 18, 2, 5, '#4E9455');
+
+      const menuX = Math.round(CW * 0.50);
+      const menuW = Math.min(54, CW - menuX - 10);
+      if (menuW >= 28) {
+        px(menuX, 15, menuW, 21, '#6E4632');
+        px(menuX + 2, 17, menuW - 4, 17, '#223B32');
+        px(menuX + 5, 20, Math.round(menuW * 0.5), 2, '#FFE89E');
+        px(menuX + 5, 24, Math.round(menuW * 0.65), 1, '#F2EFE6');
+        px(menuX + 5, 27, Math.round(menuW * 0.55), 1, '#A6D4B2');
+        px(menuX + 5, 30, Math.round(menuW * 0.60), 1, '#F2EFE6');
+      }
+
+      const barX = Math.round(CW * 0.48);
+      const barY = floorY - 14;
+      const barW = CW - barX;
+      px(barX, barY, barW, 14, '#6E432C');
+      for (let x = barX + 3; x < CW; x += 5) px(x, barY + 2, 2, 12, '#8C583B');
+      px(barX - 2, barY - 2, barW + 2, 3, '#E0B482');
+      px(barX - 2, barY - 2, barW + 2, 1, '#F7D7B0');
+
+      const domeX = barX + 5;
+      px(domeX, barY - 10, 15, 8, '#D9F0F7');
+      px(domeX + 1, barY - 11, 13, 2, '#FFFFFF');
+      px(domeX + 2, barY - 6, 5, 4, '#E8A54B');
+      px(domeX + 9, barY - 6, 4, 4, '#FFF8EB');
+      px(domeX + 10, barY - 7, 2, 2, '#E84A5F');
+
+      const espX = Math.min(CW - 22, barX + 25);
+      if (espX > barX + 18) {
+        px(espX, barY - 13, 18, 11, '#5A636E');
+        px(espX + 1, barY - 12, 16, 4, '#C4CFD9');
+        px(espX + 3, barY - 6, 12, 4, '#2A2F36');
+        px(espX + 5, barY - 5, 3, 3, '#FFFDF5');
+        px(espX + 10, barY - 5, 3, 3, '#FFFDF5');
+        const st = Math.floor(t * 4) % 4;
+        px(espX + 6, barY - 15 - st, 1, 2, '#FFFFFF');
+      }
+
+      [Math.round(CW * 0.56), Math.round(CW * 0.72), Math.round(CW * 0.88)].forEach(lx => {
+        px(lx, 9, 1, 14, '#3B2820');
+        px(lx - 3, 23, 7, 3, '#D48C46');
+        px(lx - 2, 26, 5, 2, '#FFF7CC');
+        ctx.save(); ctx.globalAlpha = 0.20;
+        px(lx - 5, 23, 11, 9, '#FFE38A');
+        ctx.restore();
+      });
+    }
+
+    // MAKAN & JAJAN 2 (Improv Vibe: Bright Sunny Morning Breakfast Kitchen)
+    function drawKitchenScene(t, layout) {
+      const floorY = layout.floorY;
+      px(0, 0, CW, floorY, '#FFF6DC');
+      px(0, 0, CW, 7, '#E8D9B5');
+      const tileY = Math.round(floorY * 0.54);
+      px(0, tileY, CW, floorY - tileY, '#E3F2EC');
+      px(0, tileY - 2, CW, 2, '#9EC4B6');
+      for (let ty = tileY + 4; ty < floorY; ty += 5) {
+        px(0, ty, CW, 1, '#C5E0D6');
+        for (let tx = (ty % 10 === 0 ? 0 : 4); tx < CW; tx += 8) px(tx, ty, 1, 5, '#C5E0D6');
+      }
+
+      px(0, floorY, CW, CH - floorY, '#C99667');
+      for (let y = floorY + 4; y < CH; y += 5) px(0, y, CW, 1, '#B38052');
+      ctx.save(); ctx.globalAlpha = 0.25;
+      px(18, floorY + 2, 68, Math.max(8, CH - floorY - 4), '#FFF7BA');
+      ctx.restore();
+
+      const winW = Math.min(72, Math.round(CW * 0.38));
+      const winX = Math.round(CW * 0.14);
+      const winY = 13;
+      const winH = Math.max(40, floorY - winY - 14);
+      px(winX - 3, winY - 2, winW + 6, winH + 4, '#C9B899');
+      px(winX - 2, winY - 1, winW + 4, winH + 2, '#FFFFFF');
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(winX, winY, winW, winH);
+      ctx.clip();
+      drawDitherBand(winY, Math.round(winH * 0.65), '#6FC2FA', '#C9EEFF', winX, winW);
+      const cOff = ((t * 2.0) % (winW + 24)) - 12;
+      drawPuffyCloud(winX + cOff, winY + 7, 22, 8);
+      px(winX, winY + Math.round(winH * 0.66), winW, winH - Math.round(winH * 0.66), '#6BB863');
+      px(winX + 4, winY + Math.round(winH * 0.60), 18, 8, '#8BD477');
+      px(winX + winW - 22, winY + Math.round(winH * 0.62), 18, 8, '#8BD477');
+      ctx.restore();
+      px(winX + Math.round(winW / 2) - 1, winY, 2, winH, '#FFFFFF');
+      px(winX, winY + Math.round(winH * 0.52), winW, 2, '#FFFFFF');
+      px(winX - 4, winY + winH + 1, winW + 8, 3, '#FFFFFF');
+      px(winX + 6, winY + winH - 3, 6, 4, '#D97B54');
+      px(winX + 5, winY + winH - 7, 8, 4, '#4E9E56');
+
+      ctx.save();
+      ctx.globalAlpha = 0.14;
+      for (let i = 0; i < 8; i++) {
+        px(winX + 6 + i * 5, winY + 12 + i * 5, 38, 5, '#FFFCE0');
+      }
+      ctx.restore();
+
+      const shX = winX + winW + 10;
+      const shW = Math.min(44, CW - shX - 28);
+      if (shW >= 22) {
+        px(shX, 28, shW, 2, '#A67349');
+        px(shX + 3, 22, 7, 6, '#F28B82');
+        px(shX + 5, 20, 3, 2, '#FFFFFF');
+        px(shX + 13, 23, 5, 5, '#FFE082');
+        if (shW >= 26) px(shX + 20, 22, 5, 6, '#80CBC4');
+        px(shX + 6, 30, 1, 5, '#59423B');
+        px(shX + 3, 35, 7, 7, '#D98A54');
+        px(shX + 4, 36, 5, 5, '#F0A873');
+        px(shX + 16, 30, 1, 4, '#59423B');
+        px(shX + 14, 34, 5, 5, '#FFFFFF');
+      }
+
+      const frW = 24;
+      const frX = CW - frW - 4;
+      if (frX > winX + winW + 4) {
+        const frY = 20;
+        px(frX, frY, frW, floorY - frY, '#8ED6BF');
+        px(frX + 1, frY + 1, frW - 2, floorY - frY - 2, '#AEE8D5');
+        px(frX, frY + 18, frW, 2, '#6EB8A0');
+        px(frX + 3, frY + 9, 2, 6, '#FFFFFF');
+        px(frX + 3, frY + 23, 2, 9, '#FFFFFF');
+        px(frX + 10, frY + 23, 6, 6, '#FFF3A1');
+        px(frX + 12, frY + 22, 2, 2, '#E85A6B');
+        px(frX + 11, frY + 32, 7, 5, '#FFD6E0');
+      }
+
+      const lx = Math.round(CW * 0.48);
+      px(lx, 7, 1, 12, '#6E5A4B');
+      px(lx - 5, 19, 11, 4, '#F5C469');
+      px(lx - 3, 18, 7, 2, '#FFE099');
+      px(lx - 2, 23, 5, 2, '#FFFBE0');
+    }
+
+    function drawParkScene(t, layout) {
+      const floorY = layout.floorY;
+      const horizonY = Math.max(36, floorY - 22);
+      drawDitherBand(0, Math.round(horizonY * 0.55), '#5CA8F0', '#8DC9FA');
+      drawDitherBand(Math.round(horizonY * 0.55), horizonY - Math.round(horizonY * 0.55), '#8DC9FA', '#C7EBFF');
+
+      const c1 = ((t * 2.5) % (CW + 50)) - 25;
+      const c2 = ((t * 1.7 + 95) % (CW + 50)) - 25;
+      drawPuffyCloud(c1, 15, 36, 12);
+      drawPuffyCloud(c2, 24, 28, 10);
+
+      for (let x = 0; x < CW; x++) {
+        const hy = horizonY - Math.round(Math.sin(x * 0.03) * 4 + 3);
+        px(x, hy, 1, floorY - hy, '#6BB863');
+        px(x, hy, 1, 2, '#8BD477');
+      }
+      drawLushTree(18, floorY - 6, 1.1);
+      drawLushTree(CW - 20, floorY - 5, 1.05);
+      drawLushTree(Math.round(CW * 0.32), horizonY + 8, 0.7);
+      drawLushTree(Math.round(CW * 0.72), horizonY + 9, 0.75);
+
+      for (let x = 0; x < CW; x += 10) px(x, floorY - 11, 2, 11, '#3B423D');
+      px(0, floorY - 10, CW, 1, '#3B423D');
+      px(0, floorY - 5, CW, 1, '#3B423D');
+      px(CW - 38, floorY - 28, 2, 28, '#2C332E');
+      px(CW - 41, floorY - 33, 8, 6, '#FFF5BA');
+      px(CW - 42, floorY - 34, 10, 2, '#2C332E');
+
+      px(0, floorY, CW, CH - floorY, '#7BC765');
+      px(0, floorY + 2, CW, 24, '#D9CEB8');
+      px(0, floorY + 2, CW, 2, '#C2B59B');
+      px(0, floorY + 24, CW, 2, '#A89B82');
+      for (let x = 6; x < CW; x += 22) {
+        px(x, floorY + 6, 14, 7, '#E8DFCC');
+        px(x + 9, floorY + 15, 12, 7, '#E3D9C5');
+      }
+
+      const flw = [[12, floorY + 28, '#FF80AB'], [24, floorY + 32, '#FFF176'], [CW - 18, floorY + 29, '#80D8FF'], [CW - 32, floorY + 33, '#FF80AB']];
+      flw.forEach(([fx, fy, fc], i) => {
+        if (fy < CH - 2) {
+          const sw = Math.round(Math.sin(t * 2.5 + i));
+          px(fx, fy, 1, 3, '#3D7D43');
+          px(fx - 1 + sw, fy - 2, 3, 2, fc);
+          px(fx + sw, fy - 1, 1, 1, '#FFF59D');
+        }
+      });
+
+      const bx = 28 + ((t * 10) % (CW - 56));
+      const by = horizonY - 2 + Math.sin(t * 4) * 5;
+      const flap = Math.floor(t * 8) % 2;
+      px(bx - 2, by - flap, 2, 2, '#FFF176');
+      px(bx + 1, by - flap, 2, 2, '#FFF176');
+      px(bx, by, 1, 2, '#3D352E');
+    }
+
+    function drawTransitScene(t, layout) {
+      const floorY = layout.floorY;
+      const vib = (Math.floor(t * 14) % 9 === 0) ? 1 : 0;
+      px(0, 0, CW, floorY, '#D7E0E6');
+      px(0, 0, CW, 12, '#B6C4CE');
+      px(0, floorY - 12, CW, 12, '#A6B6C2');
+      px(0, floorY, CW, CH - floorY, '#8A98A3');
+      for (let x = 0; x < CW; x += 20) px(x, floorY, 1, CH - floorY, '#74828D');
+
+      const winY = 20 + vib, winH = Math.max(36, floorY - 34);
+      const winX = 10, winW = CW - 20;
+      px(winX - 2, winY - 2, winW + 4, winH + 4, '#4C5B69');
+      ctx.save();
+      ctx.beginPath();
+      ctx.rect(winX, winY, winW, winH);
+      ctx.clip();
+      drawDitherBand(winY, Math.round(winH * 0.55), '#6E85C7', '#F2A78D', winX, winW);
+      px(winX, winY + Math.round(winH * 0.55), winW, winH - Math.round(winH * 0.55), '#FCE0A2');
+
+      const mOff = (t * 8) % 60;
+      for (let x = winX; x < winX + winW; x++) {
+        const mh = Math.round(Math.sin((x + mOff) * 0.08) * 6 + 11);
+        px(x, winY + winH - mh - 8, 1, mh + 8, '#66638A');
+      }
+      const cOff = (t * 28) % 44;
+      for (let x = winX; x < winX + winW; x += 11) {
+        const bx = winX + ((x - winX - Math.floor(cOff) + 220) % winW);
+        const bh = 8 + ((x * 7) % 12);
+        px(bx, winY + winH - bh, Math.min(9, winX + winW - bx), bh, '#3C3E5C');
+      }
+      const pOff = (t * 95) % 80;
+      for (let i = 0; i < 3; i++) {
+        const poleX = winX + winW - Math.floor((pOff + i * 80) % (winW + 40));
+        if (poleX >= winX && poleX < winX + winW - 2) {
+          px(poleX, winY, 2, winH, '#252638');
+          px(Math.max(winX, poleX - 5), winY + 8, 10, 2, '#252638');
+        }
+      }
+      ctx.restore();
+      px(winX + Math.round(winW * 0.35), winY, 3, winH, '#5C6C7A');
+      px(winX + Math.round(winW * 0.72), winY, 3, winH, '#5C6C7A');
+
+      px(0, 12 + vib, CW, 2, '#6C7A87');
+      const sway = Math.round(Math.sin(t * 3.2) * 2);
+      [Math.round(CW * 0.24), Math.round(CW * 0.52), Math.round(CW * 0.78)].forEach(hx => {
+        px(hx, 14 + vib, 1, 7, '#4C5863');
+        px(hx - 2 + sway, 21 + vib, 5, 5, '#F2F5F7');
+        px(hx - 1 + sway, 22 + vib, 3, 3, '#6E85C7');
+      });
+    }
+
+    /******************************************************************
+     * 10. FURNITURE BACK & FRONT LAYERS
+     ******************************************************************/
+    function drawFurnitureBack(layout) {
+      const cx = layout.catX;
+      if (layout.style === 'library') {
+        // Warm tufted cedar-and-olive library armchair back
+        const chairY = layout.catY - 22;
+        px(cx - 13, chairY + 1, 26, 21, '#3D251E');
+        px(cx - 11, chairY - 1, 22, 21, '#59362B');
+        px(cx - 9, chairY + 2, 18, 15, '#4A6E56');
+        px(cx - 8, chairY + 3, 16, 4, '#638C6F');
+        px(cx - 12, layout.catY - 3, 24, 5, '#3D251E');
+      } else if (layout.style === 'seaside') {
+        // Cozy pale-oak cottage chair with sky-blue linen cushion
+        const chairY = layout.catY - 20;
+        px(cx - 11, chairY, 22, 4, '#9E7856');
+        px(cx - 10, chairY + 1, 20, 2, '#C79F79');
+        px(cx - 9, chairY + 4, 2, 16, '#8A6444');
+        px(cx + 7, chairY + 4, 2, 16, '#8A6444');
+        px(cx - 12, layout.catY - 4, 24, 6, '#5D93C9');
+        px(cx - 11, layout.catY - 5, 22, 3, '#8CC0F0');
+      } else if (layout.style === 'dorm') {
+        // Cozy ergonomic dark-indigo studio chair with soft lavender accent
+        const chairY = layout.catY - 22;
+        px(cx - 11, chairY + 1, 22, 19, '#1E2138');
+        px(cx - 10, chairY, 20, 18, '#3B4169');
+        px(cx - 8, chairY + 2, 16, 13, '#525A8A');
+        px(cx - 6, chairY + 3, 12, 3, '#7C85BD');
+        px(cx - 12, layout.catY - 2, 24, 5, '#2A2F4F');
+      } else if (layout.style === 'kitchen') {
+        // Cheerful honey-wood breakfast chair with butter-yellow cushion
+        const chairY = layout.catY - 20;
+        px(cx - 11, chairY, 22, 5, '#9E683E');
+        px(cx - 10, chairY + 1, 20, 2, '#C98E5B');
+        px(cx - 9, chairY + 5, 2, 15, '#855430');
+        px(cx + 7, chairY + 5, 2, 15, '#855430');
+        px(cx - 11, layout.catY - 3, 22, 5, '#F5C453');
+        px(cx - 10, layout.catY - 4, 20, 2, '#FFE082');
+      } else if (layout.style === 'cafe') {
+        // Classic bentwood espresso cafe chair
+        const chairY = layout.catY - 21;
+        px(cx - 11, chairY, 22, 3, '#4A2E20');
+        px(cx - 10, chairY, 20, 1, '#7D513A');
+        px(cx - 11, chairY + 3, 2, 18, '#5E3B29');
+        px(cx + 9, chairY + 3, 2, 18, '#5E3B29');
+        px(cx - 8, chairY + 5, 16, 2, '#6E4632');
+        px(cx - 12, layout.catY - 1, 24, 4, '#6E4632');
+        px(cx - 11, layout.catY - 2, 22, 2, '#9E6A4B');
+        px(cx - 10, layout.catY + 3, 3, CH - (layout.catY + 3), '#42281C');
+        px(cx + 7, layout.catY + 3, 3, CH - (layout.catY + 3), '#42281C');
+      } else if (layout.style === 'park') {
+        const bx = layout.benchX, bw = layout.benchW, sy = layout.seatY;
+        px(bx + 6, sy + 14, bw - 12, 5, 'rgba(30,45,25,0.22)');
+        px(bx + 7, sy - 16, 3, 33, '#2E3630');
+        px(bx + bw - 10, sy - 16, 3, 33, '#2E3630');
+        px(bx + 2, sy - 15, bw - 4, 4, '#A66D42');
+        px(bx + 2, sy - 15, bw - 4, 1, '#C48A5A');
+        px(bx + 2, sy - 9, bw - 4, 4, '#8C5832');
+        px(bx + 2, sy - 9, bw - 4, 1, '#B3784B');
+        px(bx, sy - 2, bw, 8, '#B87C4F');
+        px(bx, sy - 2, bw, 2, '#D49A6A');
+        px(bx, sy + 5, bw, 3, '#754626');
+        px(bx + 2, sy - 6, 3, 9, '#2E3630');
+        px(bx + bw - 5, sy - 6, 3, 9, '#2E3630');
+        px(bx + 2, sy - 6, 6, 2, '#434F46');
+        px(bx + bw - 8, sy - 6, 6, 2, '#434F46');
+        px(bx + 8, sy + 8, 4, 10, '#2E3630');
+        px(bx + bw - 12, sy + 8, 4, 10, '#2E3630');
+        const pkX = bx + bw - 26, pkY = sy + 9;
+        px(pkX, pkY, 15, 9, '#C4864A');
+        px(pkX + 1, pkY + 1, 13, 7, '#E0A868');
+        px(pkX, pkY + 3, 15, 1, '#9E6632');
+        px(pkX + 3, pkY - 2, 9, 2, '#E85A6B');
+      } else if (layout.style === 'transit') {
+        const bx = layout.benchX, bw = layout.benchW, sy = layout.seatY;
+        px(bx, sy - 16, bw, 15, '#2E7D8C');
+        px(bx + 2, sy - 15, bw - 4, 12, '#3E9AA8');
+        px(bx + 4, sy - 14, bw - 8, 3, '#5EB8C4');
+        for (let sx = bx + 26; sx < bx + bw - 16; sx += 30) {
+          px(sx, sy - 14, 1, 12, '#2B6E7A');
+        }
+        px(bx, sy - 2, bw, 9, '#3A8F9E');
+        px(bx + 2, sy - 2, bw - 4, 2, '#62BDC9');
+        px(bx, sy + 6, bw, 4, '#245E6B');
+        px(bx + 4, sy + 10, bw - 8, CH - (sy + 10), '#5B6770');
+        px(bx + 12, sy + 13, bw - 24, 3, '#444F57');
+        px(bx + 5, 14, 2, sy + 12, '#C8D4DE');
+        px(bx + 7, 14, 1, sy + 12, '#8A9AA8');
+        const bagX = bx + bw - 24, bagY = sy - 9;
+        px(bagX, bagY, 13, 12, '#C94B5A');
+        px(bagX + 1, bagY + 1, 11, 10, '#E36675');
+        px(bagX + 3, bagY + 6, 7, 4, '#AD3948');
+        px(bagX + 4, bagY - 2, 5, 2, '#8C2B37');
+      }
+    }
+
+    function drawFurnitureFront(layout, t) {
+      if (layout.mode === 'bench') return;
+      if (layout.style === 'library') {
+        // Rich oak library study desk + classic green banker's lamp
+        const dx = layout.deskX, dw = layout.deskW, dy = layout.deskY;
+        px(dx - 2, dy, dw + 4, 12, '#6E4632');
+        px(dx - 1, dy + 1, dw + 2, 9, '#9C6849');
+        px(dx, dy + 1, dw, 2, '#C99269');
+        px(dx + 12, dy + 1, Math.round(dw * 0.45), 2, '#FFE4A3'); // sunlit desktop sheen
+        px(dx - 2, dy + 12, dw + 4, 4, '#4A2E20');
+        px(dx + 4, dy + 16, 7, CH - (dy + 16), '#4A2E20');
+        px(dx + dw - 11, dy + 16, 7, CH - (dy + 16), '#4A2E20');
+        px(dx + 11, dy + 16, dw - 22, CH - (dy + 16), '#331F16');
+        // Iconic emerald-green library banker's lamp on left corner
+        const lx = dx + 7, ly = dy + 4;
+        px(lx, ly - 1, 8, 2, '#C99538');
+        px(lx + 3, ly - 10, 2, 9, '#E8B84F');
+        px(lx - 1, ly - 14, 10, 5, '#2E7D54');
+        px(lx, ly - 13, 8, 2, '#5EC288');
+        ctx.save(); ctx.globalAlpha = 0.22;
+        px(lx - 4, ly - 9, 16, 11, '#FFF2B2');
+        ctx.restore();
+      } else if (layout.style === 'seaside') {
+        // Airy light-oak coastal study desk + glass wildflower jar
+        const dx = layout.deskX, dw = layout.deskW, dy = layout.deskY;
+        px(dx - 3, dy, dw + 6, 11, '#A6825E');
+        px(dx - 2, dy + 1, dw + 4, 8, '#D9B891');
+        px(dx - 1, dy + 1, dw + 2, 2, '#F2DBC0');
+        px(dx - 3, dy + 11, dw + 6, 3, '#8A6847');
+        px(dx + 5, dy + 14, 6, CH - (dy + 14), '#9E7856');
+        px(dx + dw - 11, dy + 14, 6, CH - (dy + 14), '#9E7856');
+        // Cute glass mason jar with fresh coastal daisies on left
+        const vx = dx + 10, vy = dy + 5;
+        px(vx, vy - 8, 7, 8, '#C9EBF5');
+        px(vx + 1, vy - 7, 5, 6, '#E8F9FF');
+        px(vx + 1, vy - 4, 5, 3, '#98D4EB');
+        px(vx + 2, vy - 13, 1, 6, '#4E9E56');
+        px(vx + 4, vy - 12, 1, 5, '#4E9E56');
+        px(vx + 1, vy - 15, 3, 3, '#FFFFFF');
+        px(vx + 2, vy - 14, 1, 1, '#FFE047');
+        px(vx + 4, vy - 14, 3, 3, '#FF8AA3');
+        px(vx + 5, vy - 13, 1, 1, '#FFF3B0');
+      } else if (layout.style === 'dorm') {
+        // Clean modern lo-fi studio desk + glowing ambient strip + mini tower PC
+        const dx = layout.deskX, dw = layout.deskW, dy = layout.deskY;
+        px(dx - 2, dy, dw + 4, 10, '#2B3047');
+        px(dx - 1, dy + 1, dw + 2, 7, '#454C6E');
+        px(dx, dy + 1, dw, 2, '#626C96');
+        // Soft warm-mint ambient desk LED strip underneath front lip
+        px(dx + 2, dy + 10, dw - 4, 1, '#7CE8D8');
+        px(dx - 2, dy + 11, dw + 4, 3, '#1E2136');
+        px(dx + 4, dy + 14, 4, CH - (dy + 14), '#252942');
+        // Compact dark PC tower with subtle mint fan ring under right side
+        const pcX = dx + dw - 22;
+        px(pcX, dy + 14, 16, CH - (dy + 14), '#23273D');
+        px(pcX + 2, dy + 16, 12, 4, '#363C5C');
+        px(pcX + 10, dy + 17, 2, 1, '#7CE8D8');
+        if (CH - dy > 26) {
+          px(pcX + 5, dy + 22, 6, 6, '#181B2B');
+          px(pcX + 6, dy + 23, 4, 4, '#6CE0CF');
+          px(pcX + 7, dy + 24, 2, 2, '#181B2B');
+        }
+        // Cute warm mini desk lamp on far left corner
+        const lx = dx + 6, ly = dy + 3;
+        px(lx, ly - 1, 6, 2, '#5C648A');
+        px(lx + 2, ly - 9, 2, 8, '#848DB5');
+        px(lx + 1, ly - 12, 6, 4, '#FFE38A');
+        ctx.save(); ctx.globalAlpha = 0.20;
+        px(lx - 2, ly - 9, 12, 10, '#FFE89E');
+        ctx.restore();
+      } else if (layout.style === 'kitchen') {
+        // Sunny honey-oak breakfast table + cute milk carton & tangerine on far right
+        const dx = layout.deskX, dw = layout.deskW, dy = layout.deskY;
+        px(dx - 2, dy, dw + 4, 11, '#9E683E');
+        px(dx - 1, dy + 1, dw + 2, 8, '#D49A66');
+        px(dx, dy + 1, dw, 2, '#F5CB9B');
+        px(dx + 8, dy + 1, Math.round(dw * 0.42), 2, '#FFF2C2');
+        px(dx - 2, dy + 11, dw + 4, 3, '#7D502D');
+        px(dx + 6, dy + 14, 5, CH - (dy + 14), '#8C5A34');
+        px(dx + dw - 11, dy + 14, 5, CH - (dy + 14), '#8C5A34');
+        // Cute pastel breakfast milk carton & fresh orange on right edge
+        const mx = dx + dw - 16, my = dy + 4;
+        px(mx, my - 9, 6, 9, '#FFFFFF');
+        px(mx, my - 6, 6, 4, '#6FC2FA');
+        px(mx + 1, my - 11, 4, 2, '#9AD7FF');
+        px(mx + 8, my - 4, 4, 4, '#FF9436');
+        px(mx + 9, my - 5, 2, 1, '#58A852');
+      } else if (layout.style === 'cafe') {
+        // Warm sunlit oak bistro table
+        const tx = layout.tableX, ty = layout.tableY, tw = layout.tableW;
+        const left = tx - Math.round(tw / 2);
+        px(tx - 3, ty + 10, 6, CH - (ty + 10), '#3B2820');
+        px(tx - 1, ty + 10, 2, CH - (ty + 10), '#5C4236');
+        if (CH - ty > 24) px(tx - 14, CH - 5, 28, 3, '#3B2820');
+        px(left + 4, ty, tw - 8, 12, '#6E432C');
+        px(left + 1, ty + 2, tw - 2, 8, '#6E432C');
+        px(left + 4, ty + 1, tw - 8, 8, '#BA7D50');
+        px(left + 2, ty + 2, tw - 4, 6, '#CC8F5E');
+        px(left + 5, ty + 1, Math.round(tw * 0.55), 3, '#F2C78E');
+      }
+    }
+
+    /******************************************************************
+     * 11. CARTRIDGE-SPECIFIC DESK / BENCH PROPS
+     ******************************************************************/
+    function drawCartridgeProps(t, layout) {
+      const cart = getActiveCartridge();
+      const prop = cart.propType || 'study';
+      const sy = layout.surfaceY;
+      const lx = layout.propLeftX;
+      const rx = layout.propRightX;
+      const isCafe = layout.style === 'cafe';
+
+      function surfShadow(x, w) {
+        px(x, sy + 1, w, 2, 'rgba(30,22,18,0.22)');
+      }
+
+      if (prop === 'study') {
+        if (!isCafe) {
+          surfShadow(lx - 8, 17);
+          px(lx - 8, sy - 14, 17, 15, '#7A4F30');
+          px(lx - 6, sy - 12, 13, 11, '#26543E');
+          px(lx - 4, sy - 10, 5, 1, '#F2F7F4');
+          px(lx - 4, sy - 7, 8, 1, '#FFE082');
+          px(lx - 4, sy - 4, 6, 1, '#F2F7F4');
+        }
+        surfShadow(rx - 7, 16);
+        px(rx - 7, sy - 4, 15, 4, '#3B6EA5');
+        px(rx - 6, sy - 3, 13, 2, '#F7F4EA');
+        px(rx - 6, sy - 8, 13, 4, '#D95B5B');
+        px(rx - 5, sy - 7, 11, 2, '#FFFDF5');
+        px(rx - 3, sy - 11, 8, 3, '#52A368');
+      } else if (prop === 'eat') {
+        if (!isCafe) {
+          surfShadow(lx - 7, 16);
+          px(lx - 7, sy - 2, 15, 3, '#F2F5F7');
+          px(lx - 4, sy - 9, 8, 7, '#FFFFFF');
+          px(lx - 2, sy - 11, 4, 2, '#FFFFFF');
+          px(lx - 2, sy - 5, 4, 3, '#2B302C');
+        }
+        surfShadow(rx - 8, 17);
+        px(rx - 7, sy - 4, 15, 5, '#D9434E');
+        px(rx - 8, sy - 7, 17, 4, '#F05964');
+        px(rx - 6, sy - 7, 13, 2, '#F7D279');
+        px(rx - 3, sy - 8, 4, 2, '#FFFDF5');
+        px(rx + 2, sy - 8, 3, 2, '#5EB86B');
+        px(rx - 6, sy - 9, 14, 1, '#8C5832');
+        const st = Math.floor(t * 4) % 4;
+        px(rx - 3, sy - 11 - st, 1, 2, '#FFFDF5');
+        px(rx + 2, sy - 12 - ((st + 2) % 4), 1, 2, '#FFFDF5');
+      } else if (prop === 'outing') {
+        if (!isCafe) {
+          surfShadow(lx - 7, 15);
+          px(lx - 7, sy - 9, 14, 9, '#3A424A');
+          px(lx - 6, sy - 8, 12, 7, '#545F6B');
+          px(lx - 3, sy - 11, 6, 2, '#3A424A');
+          px(lx + 2, sy - 10, 3, 1, '#FF6B6B');
+          px(lx - 2, sy - 7, 6, 5, '#1F2429');
+          px(lx, sy - 6, 2, 2, '#80D8FF');
+        }
+        surfShadow(rx - 8, 16);
+        px(rx - 8, sy - 9, 5, 9, '#E8DFC5');
+        px(rx - 3, sy - 10, 5, 9, '#F7F0D9');
+        px(rx + 2, sy - 9, 5, 9, '#E8DFC5');
+        px(rx - 6, sy - 6, 11, 2, '#6BB863');
+        px(rx - 2, sy - 4, 7, 2, '#6BA8E8');
+        px(rx - 1, sy - 8, 2, 3, '#E84A5F');
+      } else if (prop === 'work') {
+        if (!isCafe) {
+          surfShadow(lx - 8, 16);
+          px(lx - 7, sy - 7, 6, 7, '#FFFFFF');
+          px(lx - 6, sy - 6, 4, 2, '#6B4226');
+          px(lx - 1, sy - 5, 2, 3, '#FFFFFF');
+          px(lx + 2, sy - 5, 5, 5, '#FFE047');
+          px(lx + 3, sy - 8, 4, 3, '#FFE047');
+          px(lx + 6, sy - 6, 2, 1, '#FF8A3D');
+          px(lx + 5, sy - 7, 1, 1, '#231F20');
+        }
+        surfShadow(rx - 8, 17);
+        px(rx - 7, sy - 11, 15, 9, '#3A414A');
+        px(rx - 6, sy - 10, 13, 7, '#1B222C');
+        px(rx - 5, sy - 9, 6, 1, '#7CE89A');
+        px(rx - 5, sy - 7, 9, 1, '#82CFFF');
+        px(rx - 5, sy - 5, 4, 1, '#FFAB91');
+        if (Math.floor(t * 3) % 2 === 0) px(rx, sy - 5, 2, 1, '#FFFFFF');
+        px(rx - 8, sy - 2, 17, 2, '#9AA5B1');
+      } else {
+        if (!isCafe) {
+          surfShadow(lx - 7, 14);
+          px(lx - 6, sy - 12, 10, 12, '#A7B882');
+          px(lx - 5, sy - 11, 8, 5, '#D8DFC8');
+          px(lx - 4, sy - 4, 3, 1, '#333');
+          px(lx + 1, sy - 4, 2, 2, '#C23B93');
+        }
+        surfShadow(rx - 7, 15);
+        px(rx - 6, sy - 13, 12, 13, '#F7F3E8');
+        px(rx - 5, sy - 11, 10, 4, '#92C9FA');
+        px(rx - 5, sy - 7, 10, 4, '#88CC72');
+        px(rx - 3, sy - 10, 3, 2, '#FFF176');
+        px(rx + 6, sy - 5, 4, 5, '#D49A6A');
+        px(rx + 7, sy - 8, 1, 4, '#FF6B8B');
+      }
+    }
+
+    function drawActiveItemProp(t, layout) {
+      const ix = layout.itemX;
+      const sy = layout.surfaceY;
+      const now = performance.now();
+      const activeType = (petAction.type && now < petAction.until) ? petAction.type : null;
+
+      if (activeType === 'eat_fish') {
+        const chomp = Math.sin(t * 16) > 0 ? 0 : 1;
+        px(ix - 7, sy - 2, 14, 3, '#FFFFFF');
+        px(ix - 5, sy - 5 + chomp, 9, 4, '#FF8C5A');
+        px(ix + 4, sy - 6 + chomp, 3, 5, '#E06938');
+        px(ix - 3, sy - 4 + chomp, 1, 1, '#231F20');
+      } else if (activeType === 'drink_matcha') {
+        const s = Math.floor(t * 5) % 4;
+        px(ix - 4, sy - 7, 8, 7, '#FFFFFF');
+        px(ix - 3, sy - 6, 6, 3, '#6CC46A');
+        px(ix + 4, sy - 5, 2, 4, '#FFFFFF');
+        px(ix - 1, sy - 10 - s, 1, 2, '#FFFDF5');
+      } else if (activeType === 'play_yarn') {
+        const bounce = Math.abs(Math.sin(t * 9)) * 7;
+        px(ix - 4, sy - 7 - bounce, 8, 7, '#FF75A0');
+        px(ix - 3, sy - 6 - bounce, 6, 5, '#FF9EBC');
+        px(ix - 2, sy - 5 - bounce, 4, 1, '#D94373');
+      } else if (state.activeCartridgeId === 'study') {
+        px(ix - 7, sy - 3, 14, 4, '#593A23');
+        px(ix - 6, sy - 4, 6, 4, '#FFFDF5');
+        px(ix, sy - 4, 6, 4, '#F5F1E3');
+        px(ix - 5, sy - 3, 4, 1, '#7D8A96');
+        px(ix + 1, sy - 3, 4, 1, '#7D8A96');
+      }
+    }
+
+    /******************************************************************
+     * 12. PIXEL-MATRIX CHIBI CAT (MULTI-POSE + EXPRESSIONS)
+     ******************************************************************/
+    const CAT_SIT_BASE = [
+      "....OO............OO....",
+      "...O11O..........O11O...",
+      "..O1EE1O........O1EE1O..",
+      "..O1EE11OOOOOOOO11EE1O..",
+      "..O111111111111111111O..",
+      ".O11111111111111111111O.",
+      ".O11111111111111111111O.",
+      "OO11111111111111111111OO",
+      ".O11111111111111111111O.",
+      "OO11111111111111111111OO",
+      ".O11111111111111111111O.",
+      "..O111111111111111111O..",
+      "...O1111111111111111O...",
+      "..O111111111111111111O..",
+      "..O111111111111111111O..",
+      "..O111111111111111111O..",
+      "..O111111111111111111OO.",
+      "..O11111111111111111111O",
+      "..O11111111111111111111O",
+      "..O2211111111111111111O.",
+      "...OOOOOOOOOOOOOOOOOOO.."
+    ];
+
+    const CAT_JUMP_BASE = [
+      "....OO............OO....",
+      "...O11O..........O11O...",
+      "..O1EE1O........O1EE1O..",
+      "..O1EE11OOOOOOOO11EE1O..",
+      "..O111111111111111111O..",
+      ".O11111111111111111111O.",
+      "OO11111111111111111111OO",
+      ".O11111111111111111111O.",
+      "OO11111111111111111111OO",
+      ".O11111111111111111111O.",
+      "..O111111111111111111O..",
+      ".O11111111111111111111O.",
+      ".O1O1111111111111111O1O.",
+      "..O.O11111111111111O.O..",
+      "....O11111111111111OO...",
+      "....O1111111111111111O..",
+      "....O2211111111112211O..",
+      ".....OOO........OOOOO..."
+    ];
+
+    const CAT_LOAF_BASE = [
+      "....OO........OO........",
+      "...O11O......O11O.......",
+      "..O1EE1OOOOOO1EE1O......",
+      "..O11111111111111O......",
+      ".O1111111111111111OOO...",
+      "OO1111111111111111111OO.",
+      ".O111111111111111111111O",
+      "OO111111111111111111111O",
+      ".O111111111111111111111O",
+      ".O11111111111111111111OO",
+      ".O22111111111111111122O.",
+      "..OOOOOOOOOOOOOOOOOOOO.."
+    ];
+
+    function getPetPalette() {
+      return PET_VARIANTS.find(p => p.id === state.selectedPet) || PET_VARIANTS[0];
+    }
+
+    function getCurrentPose() {
+      const now = performance.now();
+      if (petAction.type && now < petAction.until) return petAction.type;
+      if (state.mood === 0) return 'sad_cry';
+      if (state.energy === 0) return 'sleep_idle';
+      if (state.activeSession?.isRunning && (state.activeCartridgeId === 'study' || state.activeCartridgeId === 'work')) return 'study';
+      return 'idle';
+    }
+
+    function drawMatrix(targetCtx, matrix, ox, oy, colorMap) {
+      for (let r = 0; r < matrix.length; r++) {
+        const row = matrix[r];
+        for (let c = 0; c < row.length; c++) {
+          const ch = row[c];
+          if (ch === '.') continue;
+          const col = colorMap[ch];
+          if (col) {
+            targetCtx.fillStyle = col;
+            targetCtx.fillRect(Math.round(ox + c), Math.round(oy + r), 1, 1);
+          }
+        }
+      }
+    }
+
+    function drawChibiCatOnSurface(t, layout) {
+      const pal = getPetPalette();
+      const pose = getCurrentPose();
+      const isSleeping = pose === 'sleep_idle' || pose === 'sleep_pillow';
+      const isJumping = pose === 'happy' || pose === 'play_yarn';
+      const isDesk = layout.mode === 'desk';
+
+      let cx = layout.catX;
+      let baseY = layout.catY;
+      if (isSleeping && isDesk) baseY = layout.surfaceY + 1;
+
+      const bob = isJumping ? -Math.abs(Math.sin(t * 10)) * 7 : Math.round(Math.sin(t * 3.1) * 0.6);
+      const drawY = baseY + bob;
+
+      if (pose === 'sleep_pillow') {
+        px(cx - 14, baseY - 3, 28, 5, '#E4F0FF');
+        px(cx - 12, baseY - 4, 24, 5, '#FFFFFF');
+      }
+
+      if (isSleeping || layout.mode !== 'desk') {
+        px(cx - 10, baseY - 1, 20, 3, 'rgba(30,22,18,0.22)');
+      }
+
+      const matrix = isSleeping ? CAT_LOAF_BASE : (isJumping ? CAT_JUMP_BASE : CAT_SIT_BASE);
+      const ox = Math.round(cx - matrix[0].length / 2);
+      const oy = Math.round(drawY - matrix.length);
+
+      drawMatrix(ctx, matrix, ox, oy, {
+        'O': '#5C4D54', '1': pal.fur, '2': pal.shade1, 'E': pal.earInner
+      });
+
+      if (pal.stripe) {
+        px(ox + 10, oy + 4, 1, 3, pal.stripe);
+        px(ox + 12, oy + 4, 1, 3, pal.stripe);
+        px(ox + 14, oy + 4, 1, 3, pal.stripe);
+      }
+      if (pal.patch1 && pal.patch2) {
+        px(ox + 4, oy + 4, 5, 4, pal.patch1);
+        px(ox + 15, oy + 4, 5, 4, pal.patch2);
+      }
+
+      const eyeY = isSleeping ? oy + 6 : oy + 8;
+      const eyeLX = isSleeping ? ox + 5 : ox + 8;
+      const eyeRX = isSleeping ? ox + 11 : ox + 14;
+      drawCatFaceAndGlasses(ctx, eyeLX, eyeRX, eyeY, pose, pal, t);
+
+      if (state.wearHeadphones) {
+        drawCatHeadphones(ctx, ox, oy, isSleeping);
+      }
+
+      if (isDesk && !isSleeping && !isJumping) {
+        px(cx - 8, layout.deskY + 1, 4, 3, '#5C4D54');
+        px(cx - 7, layout.deskY + 1, 2, 2, pal.fur);
+        px(cx + 4, layout.deskY + 1, 4, 3, '#5C4D54');
+        px(cx + 5, layout.deskY + 1, 2, 2, pal.fur);
+      }
+
+      const now = performance.now();
+      let emoteText = '';
+      if (petAction.emote && now < petAction.emoteUntil) {
+        emoteText = petAction.emote;
+      } else if (pose === 'sleep_idle') {
+        emoteText = 'z Z Z';
+      } else if (pose === 'sad_cry') {
+        emoteText = 'T_T';
+      } else if (pose === 'study') {
+        const cycle = Math.floor(t / 4.5) % 4;
+        if (cycle === 1) emoteText = '?';
+        else if (cycle === 2) emoteText = '!';
+      } else if (state.energy === 3 && state.mood >= 2) {
+        emoteText = '✦ +';
+      }
+
+      if (emoteText) {
+        const emoteTopY = Math.max(38, oy - 7);
+        drawEmoteBalloon(cx, emoteTopY, emoteText, t);
+      }
+    }
+
+    function drawCatFaceAndGlasses(targetCtx, lx, rx, ey, pose, pal, t) {
+      const ink = pal.eyeColor || '#231F20';
+      const blink = (Math.floor(t * 2.2) % 13 === 0);
+
+      if (pose === 'sleep_idle' || pose === 'sleep_pillow') {
+        targetCtx.fillStyle = ink;
+        targetCtx.fillRect(lx, ey, 3, 1);
+        targetCtx.fillRect(rx, ey, 3, 1);
+      } else if (pose === 'sad_cry') {
+        targetCtx.fillStyle = ink;
+        targetCtx.fillRect(lx, ey, 2, 1);
+        targetCtx.fillRect(rx, ey, 2, 1);
+        const tearOff = Math.floor(t * 6) % 2;
+        targetCtx.fillStyle = '#8AD8FF';
+        targetCtx.fillRect(lx, ey + 1, 2, 7 + tearOff);
+        targetCtx.fillRect(rx, ey + 1, 2, 7 + (1 - tearOff));
+      } else if (pose === 'petted' || pose === 'happy') {
+        targetCtx.fillStyle = ink;
+        targetCtx.fillRect(lx, ey, 1, 1); targetCtx.fillRect(lx + 1, ey - 1, 1, 1); targetCtx.fillRect(lx + 2, ey, 1, 1);
+        targetCtx.fillRect(rx, ey, 1, 1); targetCtx.fillRect(rx + 1, ey - 1, 1, 1); targetCtx.fillRect(rx + 2, ey, 1, 1);
+        targetCtx.fillStyle = pal.cheek;
+        targetCtx.fillRect(lx - 2, ey + 1, 2, 1);
+        targetCtx.fillRect(rx + 3, ey + 1, 2, 1);
+      } else if (pose === 'shocked') {
+        targetCtx.fillStyle = ink;
+        targetCtx.fillRect(lx, ey - 1, 2, 3);
+        targetCtx.fillRect(rx, ey - 1, 2, 3);
+        targetCtx.fillStyle = '#FFFFFF';
+        targetCtx.fillRect(lx, ey - 1, 1, 1);
+        targetCtx.fillRect(rx, ey - 1, 1, 1);
+      } else if (pose === 'drink_matcha') {
+        targetCtx.fillStyle = ink;
+        targetCtx.fillRect(lx, ey - 1, 2, 2);
+        targetCtx.fillRect(rx, ey - 1, 2, 2);
+        targetCtx.fillStyle = '#FFF59D';
+        targetCtx.fillRect(lx, ey - 1, 1, 1);
+        targetCtx.fillRect(rx, ey - 1, 1, 1);
+      } else {
+        targetCtx.fillStyle = ink;
+        if (blink) {
+          targetCtx.fillRect(lx, ey, 2, 1);
+          targetCtx.fillRect(rx, ey, 2, 1);
+        } else {
+          targetCtx.fillRect(lx, ey, 2, 2);
+          targetCtx.fillRect(rx, ey, 2, 2);
+          if (pal.id === 'goma') {
+            targetCtx.fillStyle = '#181920';
+            targetCtx.fillRect(lx + 1, ey + 1, 1, 1);
+            targetCtx.fillRect(rx, ey + 1, 1, 1);
+          }
+        }
+        targetCtx.fillStyle = pal.cheek;
+        targetCtx.fillRect(lx - 2, ey + 1, 2, 1);
+        targetCtx.fillRect(rx + 2, ey + 1, 2, 1);
+      }
+
+      if (state.wearGlasses) {
+        targetCtx.fillStyle = '#3B2F2F';
+        targetCtx.fillRect(lx - 1, ey - 1, 4, 1);
+        targetCtx.fillRect(lx - 1, ey + 2, 4, 1);
+        targetCtx.fillRect(lx - 1, ey, 1, 2);
+        targetCtx.fillRect(lx + 2, ey, 1, 2);
+        targetCtx.fillRect(lx + 3, ey, Math.max(1, rx - lx - 4), 1);
+        targetCtx.fillRect(rx - 1, ey - 1, 4, 1);
+        targetCtx.fillRect(rx - 1, ey + 2, 4, 1);
+        targetCtx.fillRect(rx - 1, ey, 1, 2);
+        targetCtx.fillRect(rx + 2, ey, 1, 2);
+      }
+    }
+
+    function drawCatHeadphones(targetCtx, ox, oy, isSleeping) {
+      const bandColor = '#C23B93';
+      const padColor = '#2E3338';
+      if (isSleeping) {
+        targetCtx.fillStyle = bandColor;
+        targetCtx.fillRect(ox + 3, oy + 1, 10, 1);
+        targetCtx.fillStyle = padColor;
+        targetCtx.fillRect(ox + 1, oy + 4, 2, 4);
+        targetCtx.fillRect(ox + 15, oy + 4, 2, 4);
+      } else {
+        targetCtx.fillStyle = bandColor;
+        targetCtx.fillRect(ox + 7, oy + 2, 10, 1);
+        targetCtx.fillRect(ox + 2, oy + 5, 1, 3);
+        targetCtx.fillRect(ox + 21, oy + 5, 1, 3);
+        targetCtx.fillStyle = padColor;
+        targetCtx.fillRect(ox, oy + 6, 2, 5);
+        targetCtx.fillRect(ox + 22, oy + 6, 2, 5);
+        targetCtx.fillStyle = '#F787C5';
+        targetCtx.fillRect(ox, oy + 7, 1, 3);
+        targetCtx.fillRect(ox + 23, oy + 7, 1, 3);
+      }
+    }
+
+    function drawEmoteBalloon(cx, topY, text, t) {
+      const fy = Math.round(topY + Math.sin(t * 5) * 1.5);
+      ctx.save();
+      ctx.font = 'bold 8px "Silkscreen", monospace';
+      ctx.textAlign = 'center';
+      ctx.textBaseline = 'middle';
+      const tw = Math.ceil(ctx.measureText(text).width) + 8;
+      const bx = Math.round(cx - tw / 2);
+      const by = fy - 11;
+
+      px(bx, by, tw, 11, '#231F20');
+      px(bx + 1, by + 1, tw - 2, 9, '#FFFDF5');
+      px(cx - 1, by + 10, 3, 2, '#FFFDF5');
+      px(cx, by + 12, 1, 1, '#231F20');
+
+      ctx.fillStyle = text.includes('♥') ? '#E0244A' : (text.includes('✦') ? '#D98A00' : '#231F20');
+      ctx.fillText(text, Math.round(cx), by + 6);
+      ctx.restore();
+    }
+
+    function drawFloatingParticles() {
+      for (let i = floatingParticles.length - 1; i >= 0; i--) {
+        const p = floatingParticles[i];
+        p.x += p.vx;
+        p.y += p.vy;
+        p.life -= p.decay;
+        if (p.life <= 0) { floatingParticles.splice(i, 1); continue; }
+        ctx.save();
+        ctx.globalAlpha = Math.max(0, p.life);
+        if (p.kind === 'heart') {
+          px(p.x, p.y, 1, 1, '#FF4D6D');
+          px(p.x + 2, p.y, 1, 1, '#FF4D6D');
+          px(p.x, p.y + 1, 3, 1, '#FF4D6D');
+          px(p.x + 1, p.y + 2, 1, 1, '#FF4D6D');
+        } else {
+          px(p.x + 1, p.y, 1, 3, '#FFE047');
+          px(p.x, p.y + 1, 3, 1, '#FFE047');
+        }
+        ctx.restore();
+      }
+    }
+
+    function drawLcdPet() {
+      const lcd = document.getElementById('lcdPetCanvas');
+      if (!lcd) return;
+      const lctx = lcd.getContext('2d');
+      lctx.imageSmoothingEnabled = false;
+      lctx.clearRect(0, 0, lcd.width, lcd.height);
+
+      const pose = getCurrentPose();
+      const isSleeping = pose === 'sleep_idle' || pose === 'sleep_pillow';
+      const matrix = isSleeping ? CAT_LOAF_BASE : CAT_SIT_BASE;
+      const ox = Math.round((lcd.width - matrix[0].length) / 2);
+      const oy = Math.round((lcd.height - matrix.length) / 2) + (isSleeping ? 2 : 0);
+
+      drawMatrix(lctx, matrix, ox, oy, {
+        'O': '#353D2B', '1': '#C3CCA9', '2': '#9BA683', 'E': '#7A846C'
+      });
+
+      const ey = isSleeping ? oy + 6 : oy + 8;
+      const lx = isSleeping ? ox + 5 : ox + 8;
+      const rx = isSleeping ? ox + 11 : ox + 14;
+      lctx.fillStyle = '#353D2B';
+      if (isSleeping) {
+        lctx.fillRect(lx, ey, 3, 1);
+        lctx.fillRect(rx, ey, 3, 1);
+      } else {
+        lctx.fillRect(lx, ey, 2, 2);
+        lctx.fillRect(rx, ey, 2, 2);
+      }
+      if (state.wearHeadphones && !isSleeping) {
+        lctx.fillRect(ox + 7, oy + 2, 10, 1);
+        lctx.fillRect(ox, oy + 6, 2, 5);
+        lctx.fillRect(ox + 22, oy + 6, 2, 5);
+      }
+    }
+
+    function renderWorld(now) {
+      const t = now / 1000;
+      const layout = getSceneLayout();
+
+      if (state.selectedScene === 'library') drawLibraryScene(t, layout);
+      else if (state.selectedScene === 'seaside_study') drawSeasideStudyScene(t, layout);
+      else if (state.selectedScene === 'dorm') drawDormScene(t, layout);
+      else if (state.selectedScene === 'cafe') drawCafeScene(t, layout);
+      else if (state.selectedScene === 'kitchen') drawKitchenScene(t, layout);
+      else if (state.selectedScene === 'park') drawParkScene(t, layout);
+      else drawTransitScene(t, layout);
+
+      drawFurnitureBack(layout);
+
+      const pose = getCurrentPose();
+      const isSleepingOnDesk = (pose === 'sleep_idle' || pose === 'sleep_pillow') && layout.mode === 'desk';
+
+      if (layout.mode === 'bench') {
+        drawCartridgeProps(t, layout);
+        drawChibiCatOnSurface(t, layout);
+        drawActiveItemProp(t, layout);
+      } else if (layout.mode === 'bistro') {
+        drawChibiCatOnSurface(t, layout);
+        drawFurnitureFront(layout, t);
+        drawCartridgeProps(t, layout);
+        drawActiveItemProp(t, layout);
+      } else if (isSleepingOnDesk) {
+        drawFurnitureFront(layout, t);
+        drawCartridgeProps(t, layout);
+        drawChibiCatOnSurface(t, layout);
+        drawActiveItemProp(t, layout);
+      } else {
+        drawChibiCatOnSurface(t, layout);
+        drawFurnitureFront(layout, t);
+        drawCartridgeProps(t, layout);
+        drawActiveItemProp(t, layout);
+      }
+
+      drawFloatingParticles();
+    }
+
+    function loop(now) {
+      renderWorld(now);
+      requestAnimationFrame(loop);
+    }
+
+    /******************************************************************
+     * 13. LIVE CARTRIDGE STOPWATCH, HUD & LCD UI UPDATES
+     ******************************************************************/
+    function updateStopwatchUI() {
+      const island = document.getElementById('dynamicIsland');
+      const text = document.getElementById('islandTimerText');
+      const dot = document.getElementById('islandDot');
+      const toggleBtn = document.getElementById('islandToggleBtn');
+      const sw = document.getElementById('islandSwitch');
+      const cart = getActiveCartridge();
+      const isRunning = !!state.activeSession?.isRunning;
+
+      if (state.dynamicIslandOn) {
+        island.classList.remove('hidden-island');
+        island.classList.add('visible-island');
+        sw.classList.add('on');
+        sw.setAttribute('aria-checked', 'true');
+      } else {
+        island.classList.add('hidden-island');
+        island.classList.remove('visible-island');
+        sw.classList.remove('on');
+        sw.setAttribute('aria-checked', 'false');
+      }
+
+      const elapsed = getActiveElapsedSeconds();
+      const customLabel = state.activeSession?.title?.trim() || cart.name;
+      text.textContent = `${formatStopwatch(elapsed)} • ${cart.icon} ${customLabel}`;
+      dot.className = isRunning
+        ? 'w-2 h-2 rounded-full bg-[#9FE870] dot-blink flex-shrink-0'
+        : 'w-2 h-2 rounded-full bg-[#B5BFA8] flex-shrink-0';
+
+      if (toggleBtn) {
+        toggleBtn.textContent = isRunning ? '⏹' : '▶';
+        toggleBtn.title = isRunning ? 'Stop / Jeda Timer' : 'Mulai Timer';
+        toggleBtn.className = isRunning
+          ? 'ml-0.5 px-1.5 py-0.5 rounded-full bg-[#FF8DA1] text-[#1B1E1D] font-pixel-ui text-[9px] font-bold leading-none active:scale-95 transition-transform flex-shrink-0'
+          : 'ml-0.5 px-1.5 py-0.5 rounded-full bg-[#C5E084] text-[#1B1E1D] font-pixel-ui text-[9px] font-bold leading-none active:scale-95 transition-transform flex-shrink-0';
+      }
+
+      const modalDur = document.getElementById('activeSessionLiveDur');
+      if (modalDur) {
+        modalDur.textContent = formatStopwatch(elapsed);
+      }
+    }
+
+    function toggleDynamicIsland() {
+      state.dynamicIslandOn = !state.dynamicIslandOn;
+      SoundFX.toggle(state.dynamicIslandOn);
+      saveState();
+      updateStopwatchUI();
+      showToast(state.dynamicIslandOn ? 'Dynamic Island aktif!' : 'Dynamic Island disembunyikan');
+    }
+
+    function pressFButton() {
+      const btn = document.getElementById('btnFocus');
+      btn.classList.add('pressed');
+      setTimeout(() => btn.classList.remove('pressed'), 120);
+      openModal('life');
+    }
+
+    function pressPButton() {
+      const btn = document.getElementById('btnPlan');
+      btn.classList.add('pressed');
+      setTimeout(() => btn.classList.remove('pressed'), 120);
+      openModal('money');
+    }
+
+    function renderLcdIcons() {
+      const moodWrap = document.getElementById('lcdMoodIcons');
+      const energyWrap = document.getElementById('lcdEnergyIcons');
+
+      let moodHTML = '';
+      for (let i = 1; i <= 3; i++) {
+        const filled = i <= state.mood;
+        const fillCol = filled ? '#E63962' : '#AEB89A';
+        const hiCol = filled ? '#FF9EB5' : '#C2CCB0';
+        moodHTML += `
+          <svg width="13" height="12" viewBox="0 0 9 8" shape-rendering="crispEdges">
+            <rect x="1" y="0" width="2" height="1" fill="#353D2B"/>
+            <rect x="6" y="0" width="2" height="1" fill="#353D2B"/>
+            <rect x="0" y="1" width="1" height="3" fill="#353D2B"/>
+            <rect x="8" y="1" width="1" height="3" fill="#353D2B"/>
+            <rect x="3" y="1" width="1" height="1" fill="#353D2B"/>
+            <rect x="5" y="1" width="1" height="1" fill="#353D2B"/>
+            <rect x="4" y="2" width="1" height="1" fill="#353D2B"/>
+            <rect x="1" y="4" width="1" height="1" fill="#353D2B"/>
+            <rect x="7" y="4" width="1" height="1" fill="#353D2B"/>
+            <rect x="2" y="5" width="1" height="1" fill="#353D2B"/>
+            <rect x="6" y="5" width="1" height="1" fill="#353D2B"/>
+            <rect x="3" y="6" width="1" height="1" fill="#353D2B"/>
+            <rect x="5" y="6" width="1" height="1" fill="#353D2B"/>
+            <rect x="4" y="7" width="1" height="1" fill="#353D2B"/>
+            <rect x="1" y="1" width="2" height="3" fill="${fillCol}"/>
+            <rect x="6" y="1" width="2" height="3" fill="${fillCol}"/>
+            <rect x="3" y="2" width="3" height="3" fill="${fillCol}"/>
+            <rect x="2" y="4" width="5" height="1" fill="${fillCol}"/>
+            <rect x="3" y="5" width="3" height="1" fill="${fillCol}"/>
+            <rect x="4" y="6" width="1" height="1" fill="${fillCol}"/>
+            ${filled ? `<rect x="1" y="1" width="1" height="1" fill="${hiCol}"/>` : ''}
+          </svg>`;
+      }
+      moodWrap.innerHTML = moodHTML;
+
+      let energyHTML = '';
+      for (let i = 1; i <= 3; i++) {
+        const filled = i <= state.energy;
+        const fillCol = filled ? '#F5B81D' : '#AEB89A';
+        const hiCol = filled ? '#FFF199' : '#C2CCB0';
+        energyHTML += `
+          <svg width="11" height="12" viewBox="0 0 7 8" shape-rendering="crispEdges">
+            <rect x="3" y="0" width="3" height="1" fill="#353D2B"/>
+            <rect x="2" y="1" width="1" height="1" fill="#353D2B"/>
+            <rect x="5" y="1" width="1" height="1" fill="#353D2B"/>
+            <rect x="1" y="2" width="1" height="1" fill="#353D2B"/>
+            <rect x="4" y="2" width="1" height="1" fill="#353D2B"/>
+            <rect x="0" y="3" width="1" height="1" fill="#353D2B"/>
+            <rect x="6" y="3" width="1" height="1" fill="#353D2B"/>
+            <rect x="0" y="4" width="3" height="1" fill="#353D2B"/>
+            <rect x="5" y="4" width="1" height="1" fill="#353D2B"/>
+            <rect x="2" y="5" width="1" height="1" fill="#353D2B"/>
+            <rect x="4" y="5" width="1" height="1" fill="#353D2B"/>
+            <rect x="1" y="6" width="1" height="1" fill="#353D2B"/>
+            <rect x="3" y="6" width="1" height="1" fill="#353D2B"/>
+            <rect x="1" y="7" width="2" height="1" fill="#353D2B"/>
+            <rect x="3" y="1" width="2" height="1" fill="${hiCol}"/>
+            <rect x="2" y="2" width="2" height="1" fill="${fillCol}"/>
+            <rect x="1" y="3" width="5" height="1" fill="${fillCol}"/>
+            <rect x="3" y="4" width="2" height="1" fill="${fillCol}"/>
+            <rect x="3" y="5" width="1" height="1" fill="${fillCol}"/>
+            <rect x="2" y="6" width="1" height="1" fill="${fillCol}"/>
+          </svg>`;
+      }
+      energyWrap.innerHTML = energyHTML;
+    }
+
+    function updateAllUI() {
+      const cart = getActiveCartridge();
+      const shell = getShellTheme(cart.shell);
+
+      document.documentElement.style.setProperty('--cart-accent', shell.main);
+      document.documentElement.style.setProperty('--cart-accent-dark', shell.border);
+      const lipLabel = document.getElementById('cartLipLabel');
+      lipLabel.textContent = `${cart.icon} CART: ${cart.name.toUpperCase()} ▾`;
+      lipLabel.style.color = shell.text;
+
+      document.getElementById('hudCoins').textContent = state.coins;
+      const summary = getMonthlySummary(getCurrentMonthKey());
+      const balEl = document.getElementById('hudBalance');
+      balEl.textContent = formatRp(summary.balance, true);
+      balEl.style.color = summary.balance < 0 ? '#C92A42' : '#1F5E3B';
+
+      document.getElementById('lcdPetName').textContent = state.petName;
+      document.getElementById('lcdStreak').textContent = `${state.streak} Days`;
+
+      const todayKey = getTodayDateKey();
+      const todayLogs = state.activityLogs.filter(l => l.dateKey === todayKey);
+      const todaySpent = todayLogs.reduce((acc, l) => acc + (l.expense || 0), 0) + (state.activeSession?.expense || 0);
+      const openTodos = state.todos.filter(t => !t.done).length;
+      document.getElementById('lcdSummaryLine').textContent = `Log: ${todayLogs.length} • To-Do: ${openTodos} • ${formatRp(todaySpent, true)}`;
+
+      renderLcdIcons();
+      drawLcdPet();
+      updateStopwatchUI();
+    }
+
+    function startRenamePet() {
+      SoundFX.click();
+      const span = document.getElementById('lcdPetName');
+      const input = document.getElementById('lcdPetInput');
+      span.classList.add('hidden');
+      input.classList.remove('hidden');
+      input.value = state.petName;
+      input.focus();
+      input.select();
+    }
+
+    function finishRenamePet() {
+      const span = document.getElementById('lcdPetName');
+      const input = document.getElementById('lcdPetInput');
+      const clean = input.value.trim();
+      if (clean) state.petName = clean.slice(0, 12);
+      input.classList.add('hidden');
+      span.classList.remove('hidden');
+      saveState();
+      updateAllUI();
+    }
+
+    let toastTimer = null;
+    function showToast(msg) {
+      const el = document.getElementById('worldToast');
+      el.textContent = msg;
+      el.style.opacity = '1';
+      clearTimeout(toastTimer);
+      toastTimer = setTimeout(() => { el.style.opacity = '0'; }, 2700);
+    }
+
+    /******************************************************************
+     * 14. RETRO MODALS (CARTRIDGES, QUICK LOG, LIFE & TODO, MONEY, CLOUD, PETS, SCENES, PRIZE, SETTINGS)
+     ******************************************************************/
+    function openModal(type) {
+      SoundFX.click();
+      activeModal = type;
+      if (type === 'cartridges') cartridgeTab = 'select';
+      editingActive = false;
+      confirmResetOpen = false;
+      document.getElementById('modalOverlay').classList.remove('hidden');
+      renderModalContent();
+    }
+
+    function openQuickLogModal() {
+      openModal('quicklog');
+    }
+
+    function closeModal() {
+      SoundFX.click();
+      activeModal = null;
+      editingActive = false;
+      confirmResetOpen = false;
+      document.getElementById('modalOverlay').classList.add('hidden');
+    }
+
+    function setCartridgeTab(tab) {
+      SoundFX.click();
+      cartridgeTab = tab;
+      renderModalContent();
+    }
+
+    function setLifeTab(tab) {
+      SoundFX.click();
+      lifeTab = tab;
+      renderModalContent();
+    }
+
+    function setMoneyTab(tab) {
+      SoundFX.click();
+      moneyTab = tab;
+      renderModalContent();
+    }
+
+    function toggleEditActive() {
+      SoundFX.click();
+      editingActive = !editingActive;
+      renderModalContent();
+    }
+
+    function shiftActiveMonth(delta) {
+      SoundFX.click();
+      activeMonthKey = shiftMonthKey(activeMonthKey, delta);
+      renderModalContent();
+    }
+
+    function renderModalContent() {
+      const title = document.getElementById('modalTitle');
+      const body = document.getElementById('modalBody');
+
+      /* 1) CARTRIDGE CASE MODAL (TERPISAH ANTARA GANTI & BUAT KUSTOM) */
+      if (activeModal === 'cartridges') {
+        if (cartridgeTab === 'select') {
+          title.textContent = 'CARTRIDGE CASE (GANTI MODE)';
+          const carts = getAllCartridges();
+          body.innerHTML = `
+            <div class="bg-[#D8DFC8] border-2 border-[#7A846C] rounded-lg p-2.5 text-[16px] leading-tight">
+              Pilih <b>Cartridge</b> untuk langsung mencatat aktivitas baru! Sesi aktivitas sebelumnya akan otomatis tersimpan ke riwayat.
+            </div>
+
+            <div class="grid grid-cols-2 gap-3 pt-1">
+              ${carts.map(c => renderCartridgeCardHTML(c, {
+                active: c.id === state.activeCartridgeId,
+                clickable: true,
+                deletable: !!c.custom
+              })).join('')}
+            </div>
+
+            <div class="pt-1">
+              <button onclick="setCartridgeTab('create')" class="w-full py-2 bg-[#F4F7EC] hover:bg-[#E2E9D3] text-[#2B3321] border-2 border-[#353D2B] rounded-lg font-pixel-ui text-[10px] font-bold active:translate-y-0.5">
+                + BUAT CARTRIDGE KUSTOM ▸
+              </button>
+            </div>
+          `;
+        } else {
+          title.textContent = 'BUAT CARTRIDGE KUSTOM';
+          body.innerHTML = `
+            <button onclick="setCartridgeTab('select')" class="inline-flex items-center gap-1 px-2.5 py-1 bg-[#D8DFC8] border-2 border-[#353D2B] rounded-lg font-pixel-ui text-[9.5px] font-bold text-[#2B3321] active:translate-y-0.5">
+              ◀ KEMBALI KE DAFTAR CARTRIDGE
+            </button>
+
+            <div class="bg-[#D8DFC8] border-2 border-[#7A846C] rounded-lg p-2.5 text-[16px] leading-tight">
+              Atur ikon, nama mode aktivitas, warna cangkang cartridge, dan latar tempat default-nya.
+            </div>
+
+            <form onsubmit="createCustomCartridge(event)" class="bg-[#F4F7EC] border-2 border-[#7A846C] rounded-lg p-3 space-y-2.5">
+              <div>
+                <label class="block font-pixel-ui text-[9.5px] font-bold text-[#4C563F] mb-1">IKON &amp; NAMA MODE</label>
+                <div class="flex gap-1.5">
+                  <input id="newCartIcon" type="text" maxlength="2" value="🎸" class="w-12 text-center bg-white border-2 border-[#353D2B] rounded px-1 py-1.5 text-[18px] outline-none" title="Emoji ikon" />
+                  <input id="newCartName" type="text" maxlength="14" required placeholder="Misal: Gym / Musik / Ibadah" class="flex-1 bg-white border-2 border-[#353D2B] rounded px-2.5 py-1.5 text-[18px] outline-none" />
+                </div>
+              </div>
+
+              <div>
+                <label class="block font-pixel-ui text-[9.5px] font-bold text-[#4C563F] mb-1">WARNA CANGKANG CARTRIDGE</label>
+                <select id="newCartShell" class="w-full bg-white border-2 border-[#353D2B] rounded px-2 py-1.5 text-[16px] outline-none">
+                  ${SHELL_PRESETS.map(s => `<option value="${s.id}">${s.name}</option>`).join('')}
+                </select>
+              </div>
+
+              <div>
+                <label class="block font-pixel-ui text-[9.5px] font-bold text-[#4C563F] mb-1">LATAR TEMPAT OTOMATIS</label>
+                <select id="newCartScene" class="w-full bg-white border-2 border-[#353D2B] rounded px-2 py-1.5 text-[16px] outline-none">
+                  ${SCENES.map(s => `<option value="${s.id}">${s.name}</option>`).join('')}
+                </select>
+              </div>
+
+              <button type="submit" class="w-full py-2 bg-[#C23B93] text-white border-2 border-[#353D2B] rounded-lg font-pixel-ui text-[10px] font-bold active:translate-y-0.5">
+                + PASANG CARTRIDGE BARU
+              </button>
+            </form>
+          `;
+        }
+      }
+
+      /* 2) QUICK ACTIVITY + EXPENSE LOGGER MODAL */
+      else if (activeModal === 'quicklog') {
+        const activeCart = getActiveCartridge();
+        title.textContent = `CATAT AKTIVITAS (${activeCart.name})`;
+        const carts = getAllCartridges();
+        body.innerHTML = `
+          <form onsubmit="saveActivityLog(event)" class="space-y-2.5">
+            <div>
+              <label class="block font-pixel-ui text-[10px] font-bold text-[#4C563F] mb-1">CARTRIDGE / MODE</label>
+              <select id="logCartSelect" class="w-full bg-white border-2 border-[#353D2B] rounded-lg px-2.5 py-1.5 text-[18px] outline-none">
+                ${carts.map(c => `<option value="${c.id}" ${c.id === state.activeCartridgeId ? 'selected' : ''}>${escapeHtml(c.icon)} ${escapeHtml(c.name)}</option>`).join('')}
+              </select>
+            </div>
+
+            <div>
+              <label class="block font-pixel-ui text-[10px] font-bold text-[#4C563F] mb-1">LAGI NGAPAIN?</label>
+              <input id="logTitleInput" type="text" required placeholder="${escapeHtml(activeCart.placeholder)}" class="w-full bg-white border-2 border-[#353D2B] rounded-lg px-2.5 py-1.5 text-[18px] outline-none" />
+            </div>
+
+            <div class="grid grid-cols-2 gap-2">
+              <div>
+                <label class="block font-pixel-ui text-[10px] font-bold text-[#4C563F] mb-1">LOKASI / TEMPAT</label>
+                <input id="logPlaceInput" type="text" placeholder="Opsional" class="w-full bg-white border-2 border-[#353D2B] rounded-lg px-2.5 py-1.5 text-[17px] outline-none" />
+              </div>
+              <div>
+                <label class="block font-pixel-ui text-[10px] font-bold text-[#4C563F] mb-1">DURASI (MENIT)</label>
+                <input id="logDurInput" type="number" min="0" max="600" placeholder="Opsional" class="w-full bg-white border-2 border-[#353D2B] rounded-lg px-2.5 py-1.5 text-[17px] outline-none" />
+              </div>
+            </div>
+
+            <div class="bg-[#FFF4D6] border-2 border-[#B58918] rounded-lg p-2.5">
+              <label class="block font-pixel-ui text-[10px] font-bold text-[#7A5908] mb-1">💰 PENGELUARAN DI AKTIVITAS INI (OPSIONAL)</label>
+              <div class="flex items-center gap-1.5">
+                <span class="font-pixel-ui text-[11px] font-bold text-[#5C4408]">Rp</span>
+                <input id="logExpenseInput" type="number" min="0" step="500" placeholder="0 (kosongkan jika gratis)" class="flex-1 bg-white border-2 border-[#353D2B] rounded px-2 py-1 text-[18px] outline-none" />
+              </div>
+              <div class="text-[14px] text-[#6E561A] mt-1 leading-tight">Jika diisi, otomatis masuk ke Monthly Money Tracker bulan ini!</div>
+            </div>
+
+            <button type="submit" class="w-full py-2 bg-[#C23B93] text-white border-2 border-[#353D2B] rounded-lg font-pixel-ui text-[11px] font-bold active:translate-y-0.5">
+              ✓ SIMPAN LOG (+4🪙)
+            </button>
+          </form>
+        `;
+      }
+
+      /* 3) DAILY LIFE TRACKER HUB (AKTIVITAS & TO-DO LIST) */
+      else if (activeModal === 'life') {
+        title.textContent = 'DAILY LIFE TRACKER';
+        const todayKey = getTodayDateKey();
+        const logs = state.activityLogs.slice(0, 30);
+        const activeCart = getActiveCartridge();
+        const activeShell = getShellTheme(activeCart.shell);
+        const sess = state.activeSession || { isRunning: false, accumulatedSec: 0, title: '', place: '', expense: 0 };
+        const isRunning = !!sess.isRunning;
+        const elapsedSec = getActiveElapsedSeconds();
+        const canSaveReset = elapsedSec > 0 || Boolean((sess.title && sess.title.trim()) || (sess.place && sess.place.trim()) || (sess.expense > 0));
+
+        body.innerHTML = `
+          <div class="grid grid-cols-2 gap-1.5">
+            <button onclick="setLifeTab('log')" class="py-1.5 rounded-lg border-2 border-[#353D2B] font-pixel-ui text-[10px] font-bold ${lifeTab === 'log' ? 'bg-[#C23B93] text-white' : 'bg-[#D8DFC8]'}">📋 Aktivitas</button>
+            <button onclick="setLifeTab('todo')" class="py-1.5 rounded-lg border-2 border-[#353D2B] font-pixel-ui text-[10px] font-bold ${lifeTab === 'todo' ? 'bg-[#C23B93] text-white' : 'bg-[#D8DFC8]'}">✅ To-Do List (${state.todos.filter(t => !t.done).length})</button>
+          </div>
+
+          ${lifeTab === 'log' ? `
+            <!-- Active Cartridge Timer Card -->
+            <div class="bg-[#232B1E] text-[#E6F2C9] border-2 border-[#353D2B] rounded-lg p-2.5 space-y-2">
+              <div class="flex items-center justify-between gap-2">
+                <div class="flex items-center gap-2 min-w-0">
+                  <span class="px-1.5 py-0.5 rounded border border-[#353D2B] text-[#1D1B18] text-[13px]" style="background:${activeShell.main}">${escapeHtml(activeCart.icon)}</span>
+                  <div class="min-w-0">
+                    <div class="font-pixel-ui text-[8.5px] ${isRunning ? 'text-[#9FE870]' : 'text-[#B5BFA8]'} flex items-center gap-1">
+                      <span class="w-1.5 h-1.5 rounded-full ${isRunning ? 'bg-[#9FE870] dot-blink' : 'bg-[#B5BFA8]'} inline-block"></span>
+                      ${isRunning ? 'SEDANG BERJALAN' : (elapsedSec > 0 ? 'TIMER DIJEDA' : 'TIMER BERHENTI')}
+                    </div>
+                    <div class="font-bold text-[18px] leading-tight truncate">${escapeHtml(sess.title || activeCart.name)}</div>
+                  </div>
+                </div>
+                <div class="text-right flex-shrink-0">
+                  <div id="activeSessionLiveDur" class="font-pixel-ui text-[11px] font-bold ${isRunning ? 'text-[#FFE066]' : 'text-[#D8DFC8]'}">${formatStopwatch(elapsedSec)}</div>
+                  <button onclick="toggleEditActive()" class="font-pixel-ui text-[8.5px] underline text-[#C5E084]">${editingActive ? 'Tutup' : 'Edit/Biaya'}</button>
+                </div>
+              </div>
+
+              <div class="flex gap-1.5">
+                <button onclick="toggleSessionTimer()" class="flex-1 py-1.5 rounded border-2 border-[#161B13] font-pixel-ui text-[9.5px] font-bold active:translate-y-0.5 ${isRunning ? 'bg-[#FF8DA1] text-[#1E1418]' : 'bg-[#C5E084] text-[#1E2418]'}">
+                  ${isRunning ? '⏹ STOP / JEDA' : (elapsedSec > 0 ? '▶ LANJUTKAN' : '▶ MULAI TIMER')}
+                </button>
+                ${canSaveReset ? `
+                  <button onclick="stopAndSaveSession()" class="px-2.5 py-1.5 rounded border-2 border-[#161B13] bg-[#FFE066] text-[#241C04] font-pixel-ui text-[9px] font-bold active:translate-y-0.5 flex-shrink-0">
+                    💾 SIMPAN
+                  </button>
+                ` : ''}
+              </div>
+
+              ${editingActive ? `
+                <form onsubmit="saveActiveSessionEdit(event)" class="bg-[#313B2B] rounded p-2 space-y-1.5 text-[#F4F9EC]">
+                  <input id="editActiveTitle" type="text" value="${escapeHtml(sess.title)}" placeholder="Detail aktivitas (opsional)" class="w-full bg-[#1C2118] border border-[#7A846C] rounded px-2 py-1 text-[16px] text-white outline-none" />
+                  <div class="grid grid-cols-2 gap-1.5">
+                    <input id="editActivePlace" type="text" value="${escapeHtml(sess.place)}" placeholder="Lokasi" class="w-full bg-[#1C2118] border border-[#7A846C] rounded px-2 py-1 text-[15px] text-white outline-none" />
+                    <input id="editActiveExpense" type="number" min="0" step="500" value="${sess.expense || ''}" placeholder="Biaya (Rp)" class="w-full bg-[#1C2118] border border-[#7A846C] rounded px-2 py-1 text-[15px] text-white outline-none" />
+                  </div>
+                  <button type="submit" class="w-full py-1 bg-[#C5E084] text-[#1E2418] rounded font-pixel-ui text-[9px] font-bold">SIMPAN DETAIL SESI</button>
+                </form>
+              ` : `
+                <div class="font-pixel-ui text-[8.5px] opacity-80 flex items-center justify-between">
+                  <span>${sess.place ? `📍 ${escapeHtml(sess.place)}` : (isRunning ? 'Tekan ⏹ untuk berhenti atau 💾 untuk simpan' : 'Tekan ▶ untuk mulai mencatat durasi')}</span>
+                  ${sess.expense > 0 ? `<span class="text-[#FF99AC] font-bold">-${formatRp(sess.expense, true)}</span>` : ''}
+                </div>
+              `}
+            </div>
+
+            <button onclick="openQuickLogModal()" class="w-full py-1.5 bg-[#C5E084] border-2 border-[#353D2B] rounded-lg font-pixel-ui text-[10px] font-bold active:translate-y-0.5">
+              + TAMBAH CATATAN AKTIVITAS MANUAL
+            </button>
+
+            <div class="space-y-1.5">
+              ${logs.length === 0 ? `<div class="text-center py-4 opacity-70 text-[16px]">Riwayat tersimpan akan muncul di sini setelah ganti cartridge atau tambah log manual.</div>` : logs.map(log => {
+                const cart = getCartridgeById(log.cartridgeId);
+                const shell = getShellTheme(cart.shell);
+                const isToday = log.dateKey === todayKey;
+                return `
+                  <div class="bg-[#F4F7EC] border-2 border-[#7A846C] rounded-lg p-2 flex items-start justify-between gap-2">
+                    <div class="flex items-start gap-2 min-w-0">
+                      <span class="px-1.5 py-0.5 rounded border border-[#353D2B] text-[13px] flex-shrink-0 mt-0.5" style="background:${shell.main}">${escapeHtml(cart.icon)}</span>
+                      <div class="min-w-0">
+                        <div class="font-bold leading-tight text-[18px] break-words">${escapeHtml(log.title)}</div>
+                        <div class="font-pixel-ui text-[8.5px] text-[#535E45] flex flex-wrap gap-x-2 gap-y-0.5 mt-0.5">
+                          <span>${isToday ? 'Hari ini' : log.dateKey} • ${escapeHtml(log.timeStr)}</span>
+                          <span>[${escapeHtml(cart.name)}]</span>
+                          ${log.place ? `<span>📍${escapeHtml(log.place)}</span>` : ''}
+                          ${log.durationMin > 0 ? `<span>⏱${log.durationMin}m</span>` : ''}
+                        </div>
+                        ${log.expense > 0 ? `<div class="inline-block mt-1 px-1.5 py-0.5 rounded bg-[#FFE4E8] border border-[#C92A42] font-pixel-ui text-[9px] font-bold text-[#A61B31]">-${formatRp(log.expense)}</div>` : ''}
+                      </div>
+                    </div>
+                    <button onclick="deleteActivityLog(${log.id})" class="text-[#A83256] font-pixel-ui text-[10px] px-1.5 py-0.5 flex-shrink-0">✕</button>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          ` : `
+            <!-- TO-DO LIST TAB (Non-bold item text as requested!) -->
+            <form onsubmit="addTodoItem(event)" class="flex gap-1.5">
+              <input id="newTodoInput" type="text" maxlength="80" required placeholder="Tambah rencana / to-do baru..." class="flex-1 bg-white border-2 border-[#353D2B] rounded-lg px-2.5 py-1.5 text-[18px] outline-none" />
+              <button type="submit" class="px-3 bg-[#C23B93] text-white border-2 border-[#353D2B] rounded-lg font-pixel-ui text-[10px] font-bold active:translate-y-0.5 flex-shrink-0">
+                + ADD
+              </button>
+            </form>
+
+            <div class="space-y-1.5">
+              ${state.todos.length === 0 ? `<div class="text-center py-6 opacity-70">Belum ada to-do list. Yuk tambahkan!</div>` : state.todos.map(t => `
+                <div class="flex items-center justify-between gap-2 px-2.5 py-2 rounded-lg border-2 transition-all ${t.done ? 'bg-[#D8F0C8] border-[#4E7D45]' : 'bg-[#F4F7EC] border-[#7A846C]'}">
+                  <button onclick="toggleTodoItem('${t.id}')" class="flex items-center gap-2.5 min-w-0 flex-1 text-left">
+                    <span class="w-5 h-5 rounded border-2 border-[#353D2B] flex items-center justify-center text-xs font-bold flex-shrink-0 ${t.done ? 'bg-[#7A9E48] text-white' : 'bg-white'}">${t.done ? '✓' : ''}</span>
+                    <span class="font-normal ${t.done ? 'line-through opacity-70' : ''} break-words leading-tight">${escapeHtml(t.text)}</span>
+                  </button>
+                  <div class="flex items-center gap-1.5 flex-shrink-0">
+                    ${!t.rewarded ? `<span class="font-pixel-ui text-[8.5px] font-bold px-1.5 py-0.5 rounded bg-[#FFF3C4] border border-[#B58918]">+3🪙</span>` : ''}
+                    <button onclick="deleteTodoItem('${t.id}')" class="text-[#A83256] font-pixel-ui text-[10px] px-1">✕</button>
+                  </div>
+                </div>
+              `).join('')}
+            </div>
+          `}
+        `;
+      }
+
+      /* 4) MONTHLY MONEY TRACKER MODAL */
+      else if (activeModal === 'money') {
+        title.textContent = 'MONTHLY MONEY TRACKER';
+        const sum = getMonthlySummary(activeMonthKey);
+        const carts = getAllCartridges();
+        const catEntries = Object.entries(sum.byCategory).sort((a, b) => b[1] - a[1]);
+
+        body.innerHTML = `
+          <div class="flex items-center justify-between bg-[#D8DFC8] border-2 border-[#353D2B] rounded-lg px-2 py-1.5">
+            <button onclick="shiftActiveMonth(-1)" class="px-2 py-0.5 bg-white border-2 border-[#353D2B] rounded font-pixel-ui text-[11px] font-bold active:translate-y-0.5">◀</button>
+            <span class="font-pixel-title text-[9.5px] text-[#26301A]">${formatMonthLabel(activeMonthKey).toUpperCase()}</span>
+            <button onclick="shiftActiveMonth(1)" class="px-2 py-0.5 bg-white border-2 border-[#353D2B] rounded font-pixel-ui text-[11px] font-bold active:translate-y-0.5">▶</button>
+          </div>
+
+          <div class="bg-[#232B1E] text-[#E6F2C9] border-2 border-[#353D2B] rounded-lg p-2.5">
+            <div class="flex items-center justify-between">
+              <span class="font-pixel-ui text-[9px] opacity-80">SALDO BULAN INI</span>
+              <span class="font-pixel-ui text-[13px] font-bold ${sum.balance < 0 ? 'text-[#FF8DA1]' : 'text-[#A8F07A]'}">${formatRp(sum.balance)}</span>
+            </div>
+            <div class="grid grid-cols-2 gap-2 mt-2 pt-2 border-t border-[#47543E] font-pixel-ui text-[9.5px]">
+              <div>
+                <div class="text-[8px] opacity-75">PEMASUKAN (+)</div>
+                <div class="font-bold text-[#9FE870]">${formatRp(sum.income)}</div>
+              </div>
+              <div class="text-right">
+                <div class="text-[8px] opacity-75">PENGELUARAN (-)</div>
+                <div class="font-bold text-[#FF99AC]">${formatRp(sum.expense)}</div>
+              </div>
+            </div>
+          </div>
+
+          <div class="grid grid-cols-2 gap-2">
+            <button onclick="setMoneyTab('summary')" class="py-1.5 rounded-lg border-2 border-[#353D2B] font-pixel-ui text-[10px] font-bold ${moneyTab === 'summary' ? 'bg-[#C23B93] text-white' : 'bg-[#D8DFC8]'}">📊 Ringkasan</button>
+            <button onclick="setMoneyTab('add')" class="py-1.5 rounded-lg border-2 border-[#353D2B] font-pixel-ui text-[10px] font-bold ${moneyTab === 'add' ? 'bg-[#C23B93] text-white' : 'bg-[#D8DFC8]'}">+ Catat Uang</button>
+          </div>
+
+          ${moneyTab === 'add' ? `
+            <form onsubmit="saveTransaction(event)" class="bg-[#F4F7EC] border-2 border-[#7A846C] rounded-lg p-2.5 space-y-2">
+              <div class="grid grid-cols-2 gap-2">
+                <div>
+                  <label class="block font-pixel-ui text-[9px] font-bold text-[#4C563F] mb-0.5">JENIS</label>
+                  <select id="txTypeSelect" onchange="document.getElementById('txCatWrap').style.display = this.value==='income' ? 'none' : 'block'" class="w-full bg-white border-2 border-[#353D2B] rounded px-2 py-1 text-[17px] outline-none">
+                    <option value="expense">Pengeluaran (-)</option>
+                    <option value="income">Pemasukan (+)</option>
+                  </select>
+                </div>
+                <div>
+                  <label class="block font-pixel-ui text-[9px] font-bold text-[#4C563F] mb-0.5">NOMINAL (Rp)</label>
+                  <input id="txAmountInput" type="number" min="100" step="500" required placeholder="25000" class="w-full bg-white border-2 border-[#353D2B] rounded px-2 py-1 text-[17px] outline-none" />
+                </div>
+              </div>
+              <div id="txCatWrap">
+                <label class="block font-pixel-ui text-[9px] font-bold text-[#4C563F] mb-0.5">KATEGORI / CARTRIDGE</label>
+                <select id="txCatSelect" class="w-full bg-white border-2 border-[#353D2B] rounded px-2 py-1 text-[17px] outline-none">
+                  ${carts.map(c => `<option value="${c.id}" ${c.id === state.activeCartridgeId ? 'selected' : ''}>${escapeHtml(c.icon)} ${escapeHtml(c.name)}</option>`).join('')}
+                  <option value="other">🧾 Tagihan / Lainnya</option>
+                </select>
+              </div>
+              <div>
+                <label class="block font-pixel-ui text-[9px] font-bold text-[#4C563F] mb-0.5">KETERANGAN</label>
+                <input id="txTitleInput" type="text" required placeholder="Misal: Gaji / Beli buku / Bayar kos" class="w-full bg-white border-2 border-[#353D2B] rounded px-2 py-1 text-[17px] outline-none" />
+              </div>
+              <button type="submit" class="w-full py-1.5 bg-[#C23B93] text-white border-2 border-[#353D2B] rounded font-pixel-ui text-[10px] font-bold active:translate-y-0.5">
+                SIMPAN TRANSAKSI (+3🪙)
+              </button>
+            </form>
+          ` : `
+            ${catEntries.length > 0 ? `
+              <div class="bg-[#F4F7EC] border-2 border-[#7A846C] rounded-lg p-2 space-y-1.5">
+                <div class="font-pixel-ui text-[9px] font-bold text-[#4C563F]">PENGELUARAN PER CARTRIDGE</div>
+                ${catEntries.map(([catId, amt]) => {
+                  const pct = sum.expense > 0 ? Math.max(6, Math.round((amt / sum.expense) * 100)) : 0;
+                  const cart = catId === 'other' ? { icon: '🧾', name: 'Lainnya', shell: 'grey' } : getCartridgeById(catId);
+                  const shell = getShellTheme(cart.shell);
+                  return `
+                    <div>
+                      <div class="flex justify-between font-pixel-ui text-[9px]">
+                        <span>${escapeHtml(cart.icon)} ${escapeHtml(cart.name)}</span>
+                        <span class="font-bold">${formatRp(amt)} (${pct}%)</span>
+                      </div>
+                      <div class="w-full h-2.5 bg-[#D8DFC8] border border-[#353D2B] rounded-sm overflow-hidden mt-0.5">
+                        <div class="h-full" style="width:${pct}%; background:${shell.main};"></div>
+                      </div>
+                    </div>
+                  `;
+                }).join('')}
+              </div>
+            ` : ''}
+
+            <div class="space-y-1.5">
+              <div class="font-pixel-ui text-[9px] font-bold text-[#4C563F]">RIWAYAT ${formatMonthLabel(activeMonthKey).toUpperCase()}</div>
+              ${sum.txs.length === 0 ? `<div class="text-center py-4 opacity-70">Belum ada transaksi di bulan ini.</div>` : sum.txs.map(tx => {
+                const isInc = tx.type === 'income';
+                const cart = isInc ? { icon: '💵', name: 'Pemasukan' } : (tx.categoryId === 'other' ? { icon: '🧾', name: 'Lainnya' } : getCartridgeById(tx.categoryId));
+                return `
+                  <div class="bg-[#F4F7EC] border-2 border-[#7A846C] rounded-lg px-2.5 py-1.5 flex items-center justify-between gap-2">
+                    <div class="min-w-0">
+                      <div class="font-bold text-[17px] leading-tight truncate">${escapeHtml(cart.icon)} ${escapeHtml(tx.title)}</div>
+                      <div class="font-pixel-ui text-[8.5px] text-[#535E45]">${tx.dateKey} • ${escapeHtml(cart.name)} ${tx.linkedLogId ? '• 🔗Log' : ''}</div>
+                    </div>
+                    <div class="flex items-center gap-1.5 flex-shrink-0">
+                      <span class="font-pixel-ui text-[9.5px] font-bold ${isInc ? 'text-[#1F6E3D]' : 'text-[#B8253E]'}">${isInc ? '+' : '-'}${formatRp(tx.amount, true)}</span>
+                      <button onclick="deleteTransaction(${tx.id})" class="text-[#A83256] font-pixel-ui text-[10px] px-1">✕</button>
+                    </div>
+                  </div>
+                `;
+              }).join('')}
+            </div>
+          `}
+        `;
+      }
+
+      /* 5) CLOUD SYNC MODAL (TERPISAH DARI PENGATURAN) */
+      else if (activeModal === 'cloud') {
+        title.textContent = 'CLOUD SYNC & PENYIMPANAN';
+        const uid = CloudSync.user ? CloudSync.user.uid : 'LOCAL-OFFLINE-MODE';
+        const statusLabel = CloudSync.status === 'synced'
+          ? '🟢 Tersinkron ke Cloud'
+          : (CloudSync.status === 'connecting' ? '🟡 Menghubungkan...' : '⚪ Penyimpanan Lokal Perangkat');
+        body.innerHTML = `
+          <div class="bg-[#F4F7EC] border-2 border-[#7A846C] rounded-lg p-3 space-y-2">
+            <div class="font-pixel-ui text-[9.5px] font-bold text-[#4C563F]">STATUS SINKRONISASI</div>
+            <div class="font-bold text-[18px]">${statusLabel}</div>
+            <p class="text-[16px] text-[#535E45] leading-tight">
+              Semua catatan aktivitas, to-do list, transaksi bulanan, dan status ${escapeHtml(state.petName)} tersimpan otomatis di perangkat ini${CloudSync.status === 'synced' ? ' serta dicadangkan ke Cloud.' : '.'}
+            </p>
+          </div>
+
+          <div class="bg-[#D8DFC8] border-2 border-[#7A846C] rounded-lg p-2.5 space-y-1.5">
+            <div class="font-pixel-ui text-[9px] font-bold text-[#4C563F]">ID AKUN / PERANGKAT</div>
+            <div class="flex items-center gap-1.5">
+              <input id="syncIdField" type="text" readonly value="${escapeHtml(uid)}" class="flex-1 bg-white border-2 border-[#353D2B] rounded px-2 py-1 font-pixel-ui text-[9px] text-[#2B3321] outline-none" />
+              <button onclick="copySyncId()" class="px-2.5 py-1 bg-[#C5E084] border-2 border-[#353D2B] rounded font-pixel-ui text-[9px] font-bold active:translate-y-0.5">SALIN</button>
+            </div>
+          </div>
+
+          <button onclick="forceCloudSync()" class="w-full py-2 bg-[#C23B93] text-white border-2 border-[#353D2B] rounded-lg font-pixel-ui text-[10px] font-bold active:translate-y-0.5">
+            ☁️ SINKRONKAN DATA SEKARANG
+          </button>
+        `;
+      }
+
+      /* 6) PETS & CARE MODAL */
+      else if (activeModal === 'pets') {
+        title.textContent = 'PETS & PERAWATAN';
+        body.innerHTML = `
+          <div>
+            <div class="font-pixel-ui text-[10px] font-bold text-[#4C563F] mb-1.5">PERLAKUAN GRATIS (${escapeHtml(state.petName)})</div>
+            <div class="grid grid-cols-2 gap-2">
+              <button onclick="treatPet('pet')" class="p-2 bg-[#FFE6F0] border-2 border-[#C23B93] rounded-lg font-pixel-ui text-[10px] font-bold text-[#6E184E] active:translate-y-0.5">
+                🖐️ Elus Kepala<br><span class="text-[8.5px] font-normal">Mood +1 • ♥</span>
+              </button>
+              <button onclick="treatPet('cheer')" class="p-2 bg-[#FFF6D6] border-2 border-[#C48B14] rounded-lg font-pixel-ui text-[10px] font-bold text-[#5E4104] active:translate-y-0.5">
+                ✨ Semangati!<br><span class="text-[8.5px] font-normal">Energy +1 • OK!</span>
+              </button>
+            </div>
+          </div>
+
+          <div>
+            <div class="font-pixel-ui text-[10px] font-bold text-[#4C563F] mb-1.5">VARIAN KUCING CHIBI</div>
+            <div class="grid grid-cols-2 gap-2">
+              ${PET_VARIANTS.map(p => `
+                <button onclick="selectPet('${p.id}')" class="text-left p-2 rounded-lg border-2 ${state.selectedPet === p.id ? 'bg-[#C5E084] border-[#353D2B] shadow-[0_3px_0_#353D2B]' : 'bg-[#F4F7EC] border-[#7A846C]'}">
+                  <div class="flex items-center gap-1.5">
+                    <span class="w-4 h-4 rounded-full border-2 border-[#353D2B] inline-block flex-shrink-0" style="background:${p.fur}"></span>
+                    <span class="font-bold text-[16px] leading-none truncate">${p.name}</span>
+                  </div>
+                  <div class="text-[14px] text-[#535E45] leading-tight mt-1">${p.desc}</div>
+                </button>
+              `).join('')}
+            </div>
+          </div>
+
+          <button onclick="openModal('prize')" class="w-full py-2 bg-[#C23B93] text-white border-2 border-[#353D2B] rounded-lg font-pixel-ui text-[10px] font-bold active:translate-y-0.5">
+            🛍️ BUKA TOKO CAMILAN & AKSESORIS (${state.coins}🪙)
+          </button>
+        `;
+      }
+
+      /* 7) SCENES MODAL */
+      else if (activeModal === 'scenes') {
+        title.textContent = 'PILIH LATAR TEMPAT';
+        body.innerHTML = `
+          <div class="space-y-2">
+            ${SCENES.map(sc => `
+              <button onclick="selectScene('${sc.id}')" class="w-full text-left p-2.5 rounded-lg border-2 flex items-center justify-between gap-2 ${state.selectedScene === sc.id ? 'bg-[#C5E084] border-[#353D2B] shadow-[0_3px_0_#353D2B]' : 'bg-[#F4F7EC] border-[#7A846C]'}">
+                <div>
+                  <div class="flex items-center gap-1.5">
+                    <span class="font-bold text-[19px]">${sc.name}</span>
+                    <span class="font-pixel-ui text-[8px] px-1.5 py-0.5 rounded bg-[#D8DFC8] border border-[#7A846C] text-[#353D2B]">${sc.tag}</span>
+                  </div>
+                  <div class="text-[15px] text-[#535E45] leading-tight mt-0.5">${sc.desc}</div>
+                </div>
+                <span class="font-pixel-ui text-[10px] font-bold flex-shrink-0">${state.selectedScene === sc.id ? 'AKTIF' : 'PILIH'}</span>
+              </button>
+            `).join('')}
+          </div>
+        `;
+      }
+
+      /* 8) PET SHOP / PRIZE MODAL */
+      else if (activeModal === 'prize') {
+        title.textContent = `TOKO PET (${state.coins}🪙)`;
+        body.innerHTML = `
+          <div class="bg-[#D8DFC8] border-2 border-[#7A846C] rounded-lg p-2 text-[16px]">
+            Dapatkan koin 🪙 dari mengganti cartridge aktivitas, mencatat log harian, menyelesaikan to-do list, dan mencatat keuangan!
+          </div>
+          <div class="space-y-2">
+            ${SHOP_ITEMS.map(item => {
+              const isAcc = item.id === 'kacamata' || item.id === 'headphone';
+              const owned = item.id === 'kacamata' ? state.hasGlasses : (item.id === 'headphone' ? state.hasHeadphones : false);
+              const wearing = item.id === 'kacamata' ? state.wearGlasses : (item.id === 'headphone' ? state.wearHeadphones : false);
+              return `
+                <div class="flex items-center justify-between gap-2 bg-[#F4F7EC] border-2 border-[#7A846C] rounded-lg p-2">
+                  <div class="flex items-center gap-2">
+                    <span class="text-2xl">${item.icon}</span>
+                    <div>
+                      <div class="font-bold leading-tight text-[18px]">${item.name}</div>
+                      <div class="text-[15px] text-[#535E45] leading-tight">${item.desc}</div>
+                    </div>
+                  </div>
+                  ${isAcc && owned ? `
+                    <button onclick="toggleAccessory('${item.id}')" class="px-2.5 py-1 bg-[#7A9E48] text-white border-2 border-[#353D2B] rounded font-pixel-ui text-[9px] font-bold flex-shrink-0">
+                      ${wearing ? 'LEPAS' : 'PAKAI'}
+                    </button>
+                  ` : `
+                    <button onclick="buyItem('${item.id}')" class="px-2.5 py-1 bg-[#C23B93] text-white border-2 border-[#353D2B] rounded font-pixel-ui text-[9.5px] font-bold flex-shrink-0 active:translate-y-0.5">
+                      ${item.cost}🪙
+                    </button>
+                  `}
+                </div>
+              `;
+            }).join('')}
+          </div>
+        `;
+      }
+
+      /* 9) CLEAN SETTINGS MODAL (WITHOUT SIMULATION BUTTONS) */
+      else if (activeModal === 'settings') {
+        title.textContent = 'PENGATURAN';
+        body.innerHTML = `
+          <div class="space-y-2.5">
+            <div class="flex items-center justify-between bg-[#F4F7EC] border-2 border-[#7A846C] rounded-lg p-2.5">
+              <span class="font-bold">Efek Suara 8-Bit</span>
+              <button onclick="toggleSound()" class="px-3 py-1 border-2 border-[#353D2B] rounded font-pixel-ui text-[10px] font-bold ${state.soundEnabled ? 'bg-[#C5E084]' : 'bg-[#D6D6D6]'}">
+                ${state.soundEnabled ? 'ON' : 'MUTED'}
+              </button>
+            </div>
+            <div class="flex items-center justify-between bg-[#F4F7EC] border-2 border-[#7A846C] rounded-lg p-2.5">
+              <span class="font-bold">Musik Lo-Fi 8-Bit</span>
+              <button onclick="toggleLofi()" class="px-3 py-1 border-2 border-[#353D2B] rounded font-pixel-ui text-[10px] font-bold ${state.lofiMusicOn ? 'bg-[#C5E084]' : 'bg-[#D6D6D6]'}">
+                ${state.lofiMusicOn ? 'PLAYING' : 'OFF'}
+              </button>
+            </div>
+
+            <div class="bg-[#F4F7EC] border-2 border-[#7A846C] rounded-lg p-2.5 space-y-2">
+              <div class="font-pixel-ui text-[9.5px] font-bold text-[#4C563F]">ZONA DATA</div>
+              ${!confirmResetOpen ? `
+                <button onclick="toggleConfirmReset(true)" class="w-full py-1.5 bg-[#FFE4E8] text-[#A61B31] border-2 border-[#C92A42] rounded font-pixel-ui text-[9.5px] font-bold active:translate-y-0.5">
+                  RESET SEMUA DATA LOKAL
+                </button>
+              ` : `
+                <div class="bg-[#FFE4E8] border border-[#C92A42] rounded p-2 space-y-2">
+                  <div class="text-[15px] text-[#8F1528] leading-tight">Yakin ingin menghapus semua catatan log, to-do, dan transaksi?</div>
+                  <div class="grid grid-cols-2 gap-2">
+                    <button onclick="toggleConfirmReset(false)" class="py-1 bg-white border-2 border-[#353D2B] rounded font-pixel-ui text-[9px] font-bold">BATAL</button>
+                    <button onclick="executeResetAllData()" class="py-1 bg-[#C92A42] text-white border-2 border-[#353D2B] rounded font-pixel-ui text-[9px] font-bold">YA, RESET</button>
+                  </div>
+                </div>
+              `}
+            </div>
+          </div>
+        `;
+      }
+    }
+
+    /******************************************************************
+     * 15. INTERACTION HANDLERS
+     ******************************************************************/
+    function selectPet(id) {
+      state.selectedPet = id;
+      SoundFX.heart();
+      triggerPetAction('happy', '♥', 2000);
+      saveState();
+      updateAllUI();
+      renderModalContent();
+    }
+
+    function selectScene(id) {
+      state.selectedScene = id;
+      SoundFX.click();
+      saveState();
+      updateAllUI();
+      renderModalContent();
+    }
+
+    function toggleAccessory(id) {
+      if (id === 'kacamata') state.wearGlasses = !state.wearGlasses;
+      if (id === 'headphone') state.wearHeadphones = !state.wearHeadphones;
+      SoundFX.click();
+      triggerPetAction('happy', '\\ OK /', 2000);
+      saveState();
+      updateAllUI();
+      renderModalContent();
+    }
+
+    function buyItem(id) {
+      const item = SHOP_ITEMS.find(i => i.id === id);
+      if (!item) return;
+      if (state.coins < item.cost) {
+        SoundFX.sad();
+        triggerPetAction('sad_cry', '\\ NO /', 1800);
+        showToast(`Koin kurang! Butuh ${item.cost}🪙.`);
+        return;
+      }
+      state.coins -= item.cost;
+      if (id === 'ikan') {
+        state.mood = Math.min(3, state.mood + 1);
+        SoundFX.heart();
+        triggerPetAction('eat_fish', 'NYAM!', 3200);
+        spawnParticles('heart', 5);
+        showToast(`${state.petName} lahap makan salmon! Mood +1`);
+      } else if (id === 'matcha') {
+        state.energy = Math.min(3, state.energy + 1);
+        SoundFX.coin();
+        triggerPetAction('drink_matcha', '✦ +', 3200);
+        spawnParticles('sparkle', 6);
+        showToast(`${state.petName} segar minum Matcha! Energy +1`);
+      } else if (id === 'bantal') {
+        state.energy = Math.min(3, state.energy + 2);
+        SoundFX.heart();
+        triggerPetAction('sleep_pillow', 'z Z Z', 3800);
+        showToast(`${state.petName} bobo nyaman di bantal awan! Energy +2`);
+      } else if (id === 'kacamata') {
+        state.hasGlasses = true;
+        state.wearGlasses = true;
+        SoundFX.fanfare();
+        triggerPetAction('happy', '\\ OK /', 2800);
+        spawnParticles('sparkle', 6);
+        showToast(`${state.petName} makin kece pakai Kacamata Pintar!`);
+      } else if (id === 'headphone') {
+        state.hasHeadphones = true;
+        state.wearHeadphones = true;
+        SoundFX.fanfare();
+        triggerPetAction('happy', '♫ ♪', 2800);
+        spawnParticles('sparkle', 6);
+        showToast(`${state.petName} makin cozy pakai Headphone!`);
+      } else if (id === 'bola') {
+        state.mood = Math.min(3, state.mood + 2);
+        SoundFX.fanfare();
+        triggerPetAction('play_yarn', '\\ YES /', 3400);
+        spawnParticles('heart', 6);
+        showToast(`${state.petName} lompat main bola benang! Mood +2`);
+      }
+      saveState();
+      updateAllUI();
+      closeModal();
+    }
+
+    function toggleSound() {
+      state.soundEnabled = !state.soundEnabled;
+      if (state.soundEnabled) SoundFX.click();
+      saveState();
+      renderModalContent();
+    }
+
+    function toggleLofi() {
+      state.lofiMusicOn = !state.lofiMusicOn;
+      SoundFX.syncLofiMusic();
+      saveState();
+      renderModalContent();
+      showToast(state.lofiMusicOn ? 'Musik Lo-Fi 8-Bit dinyalakan ♫' : 'Musik Lo-Fi dimatikan');
+    }
+
+    function copySyncId() {
+      const field = document.getElementById('syncIdField');
+      if (!field) return;
+      field.select();
+      try {
+        document.execCommand('copy');
+        SoundFX.coin();
+        showToast('ID Akun disalin ke clipboard!');
+      } catch (e) {
+        showToast('Gagal menyalin ID.');
+      }
+    }
+
+    function forceCloudSync() {
+      SoundFX.click();
+      saveState();
+      renderModalContent();
+      showToast('Data disimpan & disinkronkan!');
+    }
+
+    function toggleConfirmReset(val) {
+      SoundFX.click();
+      confirmResetOpen = val;
+      renderModalContent();
+    }
+
+    function executeResetAllData() {
+      SoundFX.sad();
+      state = createDefaultState();
+      confirmResetOpen = false;
+      saveState();
+      updateAllUI();
+      closeModal();
+      showToast('Semua data telah di-reset ke awal.');
+    }
+
+    /* Expose all UI event handlers for inline HTML attributes */
+    Object.assign(window, {
+      openModal,
+      openQuickLogModal,
+      closeModal,
+      toggleDynamicIsland,
+      toggleSessionTimer,
+      stopAndSaveSession,
+      startRenamePet,
+      finishRenamePet,
+      pressFButton,
+      pressPButton,
+      setCartridgeTab,
+      swapCartridge,
+      deleteCustomCartridge,
+      createCustomCartridge,
+      saveActivityLog,
+      deleteActivityLog,
+      toggleEditActive,
+      saveActiveSessionEdit,
+      setLifeTab,
+      addTodoItem,
+      toggleTodoItem,
+      deleteTodoItem,
+      setMoneyTab,
+      shiftActiveMonth,
+      saveTransaction,
+      deleteTransaction,
+      treatPet,
+      selectPet,
+      selectScene,
+      toggleAccessory,
+      buyItem,
+      toggleSound,
+      toggleLofi,
+      copySyncId,
+      forceCloudSync,
+      toggleConfirmReset,
+      executeResetAllData
+    });
+
+    window.addEventListener('load', () => {
+      syncCanvasSize();
+      updateAllUI();
+      CloudSync.init();
+      setInterval(updateStopwatchUI, 1000);
+      requestAnimationFrame(loop);
+    });
+  </script>
+</body>
+</html>
